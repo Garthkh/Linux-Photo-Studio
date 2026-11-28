@@ -15,7 +15,7 @@
 - [x] Document printer driver requirements and known limitations.
 - [ ] Commit and push final changes.
 - [ ] Rebuild native installation archive.
-- [ ] Test clean installation and physical printing.
+- [x] Test clean installation and physical printing.
 - [ ] Generate release checksum.
 - [ ] Create and verify final safety backup.
 - [ ] Make GitHub repository public.
