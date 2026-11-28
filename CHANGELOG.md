@@ -21,3 +21,12 @@
 Outstanding: clean repository build verification,
 native regression testing, final release packaging,
 user manuals and licensing review.
+
+## 2026-11-28 — Debian package
+
+- Built amd64 Debian installation package.
+- Bundled pinned Python dependencies.
+- Successfully installed through APT.
+- Verified application launch and printing.
+- Added Debian installation documentation.
+- Planned independent Linux Mint and Gutenprint testing.

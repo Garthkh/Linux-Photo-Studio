@@ -17,3 +17,7 @@ build-dir/
 lps-flatpak-repo/
 flatpak/dependencies/
 *.flatpak
+
+# Debian generated package files
+debian-build/
+*.deb

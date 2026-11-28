@@ -34,12 +34,14 @@ and tested with the Epson Expression Home XP-4200 printer.
 
 - Native Linux installation
 - Flatpak installation
+- Debian (.deb) installation
 
-Both installation methods have been tested on Ubuntu 26.04.1 LTS.
+All three installation methods have been tested on Ubuntu 26.04.1 LTS.
 
 ## Documentation
 
 - [Installation](docs/INSTALLATION.md)
+- [Debian package installation](docs/DEBIAN.md)
 - [Flatpak build instructions](docs/FLATPAK.md)
 - [Developer documentation](docs/DEVELOPMENT.md)
 - [Application architecture](docs/ARCHITECTURE.md)
