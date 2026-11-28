@@ -391,7 +391,7 @@ class PhotoStudio003(PhotoStudio):
         if confirmation != QMessageBox.Yes:
             return
 
-        output_dir = Path(__file__).resolve().parent / "test_prints"
+        output_dir = __import__("lps_paths").print_output_dir()
         output_dir.mkdir(parents=True, exist_ok=True)
 
         submitted = 0
@@ -663,7 +663,7 @@ class PhotoStudio003(PhotoStudio):
             return
 
         try:
-            output_dir = Path(__file__).resolve().parent / "test_prints"
+            output_dir = __import__("lps_paths").print_output_dir()
             output_dir.mkdir(parents=True, exist_ok=True)
 
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
@@ -1544,7 +1544,7 @@ class PhotoStudio003(PhotoStudio):
             )
             return
 
-        output_dir = Path(__file__).resolve().parent / "test_prints"
+        output_dir = __import__("lps_paths").print_output_dir()
         output_dir.mkdir(parents=True, exist_ok=True)
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
@@ -1797,7 +1797,7 @@ class PhotoStudio003(PhotoStudio):
             return
 
 
-        output_dir = Path(__file__).resolve().parent / "test_prints"
+        output_dir = __import__("lps_paths").print_output_dir()
         output_dir.mkdir(parents=True, exist_ok=True)
 
         jobs = []

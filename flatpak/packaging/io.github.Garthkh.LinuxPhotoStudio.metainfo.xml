@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.Garthkh.LinuxPhotoStudio</id>
+  <name>Linux Photo Studio — Epson Edition</name>
+  <summary>Photo printing and creative layouts for Linux</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+
+  <developer id="io.github.Garthkh">
+    <name>Garth Kay-Hards</name>
+  </developer>
+
+  <description>
+    <p>
+      Linux Photo Studio is a dedicated photo printing
+      application for Linux, initially developed and tested
+      with the Epson Expression Home XP-4200 printer.
+    </p>
+    <p>
+      The application includes five integrated modules:
+    </p>
+    <ul>
+      <li>Photo Print</li>
+      <li>Photo Layout</li>
+      <li>Business Card Studio</li>
+      <li>Free Layout Studio</li>
+      <li>Printer Test Page</li>
+    </ul>
+    <p>
+      Features include photograph previews, background
+      patterns, creative layouts, borderless printing
+      and printer capability detection through CUPS.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.Garthkh.LinuxPhotoStudio.desktop</launchable>
+
+  <categories>
+    <category>Graphics</category>
+    <category>Photography</category>
+  </categories>
+
+  <releases>
+    <release version="0.1.0-rc2" date="2026-11-28">
+      <description>
+        <p>Release candidate with integrated Flatpak printing support.</p>
+      </description>
+    </release>
+  </releases>
+
+  <content_rating type="oars-1.1"/>
+</component>

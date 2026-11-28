@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Linux Photo Studio — Epson Edition
+GenericName=Photo Printing Studio
+Comment=Design, arrange and print photographs and business cards
+Exec=linux-photo-studio
+Icon=io.github.Garthkh.LinuxPhotoStudio
+Terminal=false
+Categories=Graphics;Photography;
+StartupNotify=true

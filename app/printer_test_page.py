@@ -360,7 +360,7 @@ class PrinterTestPage(QWidget):
                     "\n".join(readiness["problems"])
                 )
 
-            output = ROOT / "test_prints"
+            output = __import__("lps_paths").print_output_dir()
             output.mkdir(exist_ok=True)
 
             filename = output / (

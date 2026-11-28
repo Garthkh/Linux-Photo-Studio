@@ -10,3 +10,10 @@ __pycache__/
 *.zip
 test_prints/
 .env
+
+# Flatpak generated files
+.flatpak-builder/
+build-dir/
+lps-flatpak-repo/
+flatpak/dependencies/
+*.flatpak
