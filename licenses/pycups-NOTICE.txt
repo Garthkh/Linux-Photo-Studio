@@ -1,0 +1,28 @@
+Third-party component: pycups
+Version: 2.0.4
+
+Copyright (C) 2002-2020 Red Hat, Inc.
+Copyright (C) 2002-2020 Tim Waugh
+
+Original author: Tim Waugh
+
+Licence: GPL-2.0-or-later
+
+Upstream project:
+https://github.com/OpenPrinting/pycups
+
+Source archive:
+pycups-2.0.4.tar.gz
+
+SHA256:
+843e385c1dbf694996ca84ef02a7f30c28376035588f5fbeacd6bae005cf7c8d
+
+Licence text:
+pycups-COPYING.txt
+
+The retained licence text was compared with the
+original upstream source archive and verified
+as an exact match on 28 November 2026.
+
+Linux Photo Studio uses pycups as its Python
+interface to the CUPS printing system.

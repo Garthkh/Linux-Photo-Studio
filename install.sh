@@ -9,6 +9,11 @@ mkdir -p "$dest"
 trap 'echo "Installation incomplete. Inspect $dest before retrying." >&2' ERR
 cp -a "$src/app/." "$dest/"
 cp "$src/requirements.txt" "$dest/"
+
+mkdir -p "$dest/docs"
+install -m 644 "$src/LICENSE" "$dest/LICENSE"
+install -m 644 "$src/docs/THIRD_PARTY_NOTICES.md" "$dest/docs/THIRD_PARTY_NOTICES.md"
+
 python3.14 -m venv "$dest/.venv"
 "$dest/.venv/bin/python" -m pip install -r "$dest/requirements.txt"
 "$dest/.venv/bin/python" -m pip check

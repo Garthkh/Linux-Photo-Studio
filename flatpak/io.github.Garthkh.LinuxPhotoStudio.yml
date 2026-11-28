@@ -44,6 +44,8 @@ modules:
     build-commands:
       - mkdir -p /app/share/linux-photo-studio
       - cp -a application/. /app/share/linux-photo-studio/
+      - install -Dm644 LICENSE /app/share/licenses/linux-photo-studio/LICENSE
+      - install -Dm644 THIRD_PARTY_NOTICES.md /app/share/licenses/linux-photo-studio/THIRD_PARTY_NOTICES.md
       - install -Dm755 launch.sh /app/bin/linux-photo-studio
       - install -Dm644 packaging/io.github.Garthkh.LinuxPhotoStudio.desktop /app/share/applications/io.github.Garthkh.LinuxPhotoStudio.desktop
       - install -Dm644 packaging/io.github.Garthkh.LinuxPhotoStudio.metainfo.xml /app/share/metainfo/io.github.Garthkh.LinuxPhotoStudio.metainfo.xml
@@ -56,6 +58,10 @@ modules:
       - type: dir
         path: ../app
         dest: application
+      - type: file
+        path: ../LICENSE
+      - type: file
+        path: ../docs/THIRD_PARTY_NOTICES.md
       - type: file
         path: launch.sh
       - type: dir

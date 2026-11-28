@@ -32,11 +32,22 @@ and tested with the Epson Expression Home XP-4200 printer.
 
 ## Installation options
 
+### Phase 1 — Public beta
+
 - Native Linux installation
+- Source code distribution
+
+### Phase 2 — Planned binary distributions
+
 - Flatpak installation
 - Debian (.deb) installation
 
-All three installation methods have been tested on Ubuntu 26.04.1 LTS.
+All three installation methods have been tested on
+Ubuntu 26.04.1 LTS.
+
+The Debian and Flatpak distributions are being retained
+for future release following completion of their
+bundled dependency licensing review.
 
 ## Documentation
 
@@ -57,8 +68,37 @@ application foundation.
 
 ## Release status
 
-RC2 is undergoing final testing and documentation.
-The repository remains private pending licensing review.
+Version 0.1.0 RC2 is a public beta release candidate.
+
+Initially developed and tested with the Epson
+Expression Home XP-4200 on Ubuntu 26.04.1 LTS.
+
+Feedback from Linux users and testing with other
+Epson printer models is welcomed.
+
+## Licence
+
+Linux Photo Studio is released under the GNU General Public
+License, version 3 (GPL-3.0-only).
+
+See [LICENSE](LICENSE) for the full licence text.
+
+Third-party components and artwork retain their respective
+licences and permissions.
+
+See [Third-party components and acknowledgements](docs/THIRD_PARTY_NOTICES.md)
+for further information.
+
+## Acknowledgements
+
+VibePrint Studio, developed by crenedecotret, provided
+inspiration during the early development of Linux Photo Studio.
+
+Linux Photo Studio is an independently developed application
+using Python, PySide6 and its own application architecture.
+
+Linux Photo Studio is not affiliated with, endorsed by
+or sponsored by Seiko Epson Corporation.
 
 ## Developer
 

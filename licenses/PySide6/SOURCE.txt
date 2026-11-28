@@ -1,0 +1,37 @@
+Third-party component: Qt for Python
+
+Installed package versions:
+PySide6_Essentials 6.12.0
+PySide6_Addons 6.12.0
+PySide6_Pdf 6.12.0.140
+shiboken6 6.12.0
+
+Upstream source repository:
+https://code.qt.io/pyside/pyside-setup.git
+
+Release tag:
+v6.12.0
+
+Verified release commit:
+f50facb83fc3dc5f3240c854668c7a6dd93871b2
+
+Source retrieved and revision verified:
+28 November 2026
+
+Installed Python package licence metadata:
+LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+
+The original upstream LICENSES directory and
+COPYING documents have been retained.
+
+Their inclusion does not imply that every licence
+applies to every distributed component.
+
+Linux Photo Studio uses the open-source distribution
+of Qt for Python, not a commercial Qt licence.
+
+The precise corresponding source for the separate
+PySide6_Pdf 6.12.0.140 build remains to be verified.
+
+Bundled Qt C++ libraries and their third-party
+components are documented separately.

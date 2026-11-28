@@ -1,9 +1,74 @@
-Linux Photo Studio — Epson Edition v0.1.0 RC2
-PRIVATE INSTALLATION TEST — not cleared for public redistribution.
-Tested development baseline: Ubuntu 26.04.1, Python 3.14.4, CUPS 2.4.16.
-Prerequisites: python3.14, python3.14-venv, python3.14-dev, build-essential, libcups2-dev, cups, cups-client, libgl1, libegl1, libxcb-cursor0, pkg-config. Internet access for pip.
-Run bash install.sh from extracted folder. Existing installations are not overwritten. Launch via Applications or ~/.local/share/linux-photo-studio/launch.sh.
-The installer and dependency pins are reused from RC1. Source and assets are copied unchanged from the RC2 audit, using the RC1 file inventory plus current shared Python files.
-Validated printer queue: EPSON_XP_4200_Series_USB. Other queues/models are not guaranteed. No printer configuration is changed by installer.
-Generated print files are stored in the installed application directory/test_prints. Flatpak requires a writable output location and sandbox printing validation.
-Python syntax checked; independent RC2 installation and printing not yet tested. Licensing, asset provenance, manual revision and public release approval pending.
+Linux Photo Studio — Epson Edition
+Version 0.1.0 RC2 — Public Beta
+=================================
+
+REFERENCE ENVIRONMENT
+
+Ubuntu 26.04.1 LTS
+Python 3.14.4
+PySide6 6.12.0
+CUPS 2.4.16
+Epson Expression Home XP-4200
+
+INSTALLATION
+
+See docs/INSTALLATION.md for system prerequisites
+and detailed installation instructions.
+
+An internet connection is required to download
+the Python dependencies.
+
+From the extracted release directory, run:
+
+    bash install.sh
+
+Existing installations are not overwritten.
+
+Start Linux Photo Studio from the Applications menu
+or run:
+
+    ~/.local/share/linux-photo-studio/launch.sh
+
+PRINTER REQUIREMENTS
+
+Configure and test your printer through the Linux
+printing system before starting the application.
+
+Recognised CUPS printer queue names:
+
+    EPSON_XP_4200_Series_USB
+    XP-4200
+
+Other printer models and queue names have not
+been formally validated.
+
+The installer does not change printer configuration.
+
+APPLICATION MODULES
+
+- Photo Print
+- Photo Layout
+- Business Card Studio
+- Free Layout Studio
+- Printer Test Page
+
+LICENCE
+
+GNU General Public License version 3 (GPL-3.0-only).
+
+See LICENSE and docs/THIRD_PARTY_NOTICES.md.
+
+Linux Photo Studio is an independent project and
+is not affiliated with Seiko Epson Corporation.
+
+RELEASE STATUS
+
+This is a public beta release candidate.
+
+Feedback, bug reports and printer compatibility
+testing are welcomed.
+
+Debian and Flatpak distributions are planned
+for a subsequent release phase.
+
+Developer: Garth Kay-Hards

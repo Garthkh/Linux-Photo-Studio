@@ -41,6 +41,14 @@ mkdir -p "$PKG/DEBIAN" \
 cp -a app/. "$APP/"
 cp requirements.txt "$APP/"
 
+# Install application licence and third-party acknowledgements.
+DOC="$PKG/usr/share/doc/$NAME"
+mkdir -p "$DOC"
+
+install -m 644 LICENSE "$DOC/LICENSE"
+install -m 644 docs/THIRD_PARTY_NOTICES.md "$DOC/THIRD_PARTY_NOTICES.md"
+
+
 "$PYTHON" -m pip install \
     --no-index \
     --no-compile \
