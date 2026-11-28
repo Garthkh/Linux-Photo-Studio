@@ -45,8 +45,22 @@ No Python dependency downloads are required during installation.
 
 ## Outstanding work
 
-- Reusable Debian build script.
 - Clean-system dependency verification.
 - Independent Linux Mint testing.
 - Epson Gutenprint driver compatibility testing.
 - Final licensing and redistribution review.
+
+## Automated package build
+
+From the repository root, run:
+
+    ./debian/build-deb.sh
+
+The script prepares the Python build environment,
+collects the pinned dependencies, assembles the
+application and generates the Debian package.
+
+Output directory: debian-build/
+
+Automated build successfully verified on
+Ubuntu 26.04.1 LTS, amd64, 28 November 2026.
