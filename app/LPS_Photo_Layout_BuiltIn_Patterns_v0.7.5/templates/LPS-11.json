@@ -1,0 +1,71 @@
+{
+  "schema_version": "0.1",
+  "template": {
+    "id": "LPS-11",
+    "name": "One large top, two below",
+    "group": "3 photos",
+    "slots": [
+      {
+        "id": 1,
+        "x": 0.06,
+        "y": 0.06,
+        "width": 0.88,
+        "height": 0.53
+      },
+      {
+        "id": 2,
+        "x": 0.06,
+        "y": 0.615,
+        "width": 0.4275,
+        "height": 0.325
+      },
+      {
+        "id": 3,
+        "x": 0.5125,
+        "y": 0.615,
+        "width": 0.4275,
+        "height": 0.325
+      }
+    ],
+    "notes": ""
+  },
+  "coordinate_system": "normalized page [0,1]; origin top-left; independent of physical paper size",
+  "page_background": "white",
+  "slot_behaviour": {
+    "fixed_clip_windows": true,
+    "photo_move_scale_rotate_independently": true,
+    "show_page_background_if_uncovered": true,
+    "handles_in_edit_mode": true
+  },
+  "decoration": "separate optional overlay, not included",
+  "a4_reference": {
+    "paper": "A4",
+    "width_mm": 210,
+    "height_mm": 297,
+    "orientation": "portrait",
+    "slot_rectangles_mm": [
+      {
+        "id": 1,
+        "x_mm": 12.6,
+        "y_mm": 17.82,
+        "width_mm": 184.8,
+        "height_mm": 157.41
+      },
+      {
+        "id": 2,
+        "x_mm": 12.6,
+        "y_mm": 182.66,
+        "width_mm": 89.77,
+        "height_mm": 96.53
+      },
+      {
+        "id": 3,
+        "x_mm": 107.62,
+        "y_mm": 182.66,
+        "width_mm": 89.77,
+        "height_mm": 96.53
+      }
+    ],
+    "note": "Geometric reference only. Not a driver-certified printable area; margins/bleed must be validated."
+  }
+}

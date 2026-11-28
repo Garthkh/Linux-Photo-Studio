@@ -1,0 +1,155 @@
+{
+  "schema_version": "0.1",
+  "template": {
+    "id": "LPS-22",
+    "name": "Nine \u2014 3 \u00d7 3",
+    "group": "8+ photos",
+    "slots": [
+      {
+        "id": 1,
+        "x": 0.06,
+        "y": 0.06,
+        "width": 0.2767,
+        "height": 0.2767
+      },
+      {
+        "id": 2,
+        "x": 0.3617,
+        "y": 0.06,
+        "width": 0.2767,
+        "height": 0.2767
+      },
+      {
+        "id": 3,
+        "x": 0.6633,
+        "y": 0.06,
+        "width": 0.2767,
+        "height": 0.2767
+      },
+      {
+        "id": 4,
+        "x": 0.06,
+        "y": 0.3617,
+        "width": 0.2767,
+        "height": 0.2767
+      },
+      {
+        "id": 5,
+        "x": 0.3617,
+        "y": 0.3617,
+        "width": 0.2767,
+        "height": 0.2767
+      },
+      {
+        "id": 6,
+        "x": 0.6633,
+        "y": 0.3617,
+        "width": 0.2767,
+        "height": 0.2767
+      },
+      {
+        "id": 7,
+        "x": 0.06,
+        "y": 0.6633,
+        "width": 0.2767,
+        "height": 0.2767
+      },
+      {
+        "id": 8,
+        "x": 0.3617,
+        "y": 0.6633,
+        "width": 0.2767,
+        "height": 0.2767
+      },
+      {
+        "id": 9,
+        "x": 0.6633,
+        "y": 0.6633,
+        "width": 0.2767,
+        "height": 0.2767
+      }
+    ],
+    "notes": ""
+  },
+  "coordinate_system": "normalized page [0,1]; origin top-left; independent of physical paper size",
+  "page_background": "white",
+  "slot_behaviour": {
+    "fixed_clip_windows": true,
+    "photo_move_scale_rotate_independently": true,
+    "show_page_background_if_uncovered": true,
+    "handles_in_edit_mode": true
+  },
+  "decoration": "separate optional overlay, not included",
+  "a4_reference": {
+    "paper": "A4",
+    "width_mm": 210,
+    "height_mm": 297,
+    "orientation": "portrait",
+    "slot_rectangles_mm": [
+      {
+        "id": 1,
+        "x_mm": 12.6,
+        "y_mm": 17.82,
+        "width_mm": 58.11,
+        "height_mm": 82.18
+      },
+      {
+        "id": 2,
+        "x_mm": 75.96,
+        "y_mm": 17.82,
+        "width_mm": 58.11,
+        "height_mm": 82.18
+      },
+      {
+        "id": 3,
+        "x_mm": 139.29,
+        "y_mm": 17.82,
+        "width_mm": 58.11,
+        "height_mm": 82.18
+      },
+      {
+        "id": 4,
+        "x_mm": 12.6,
+        "y_mm": 107.42,
+        "width_mm": 58.11,
+        "height_mm": 82.18
+      },
+      {
+        "id": 5,
+        "x_mm": 75.96,
+        "y_mm": 107.42,
+        "width_mm": 58.11,
+        "height_mm": 82.18
+      },
+      {
+        "id": 6,
+        "x_mm": 139.29,
+        "y_mm": 107.42,
+        "width_mm": 58.11,
+        "height_mm": 82.18
+      },
+      {
+        "id": 7,
+        "x_mm": 12.6,
+        "y_mm": 197.0,
+        "width_mm": 58.11,
+        "height_mm": 82.18
+      },
+      {
+        "id": 8,
+        "x_mm": 75.96,
+        "y_mm": 197.0,
+        "width_mm": 58.11,
+        "height_mm": 82.18
+      },
+      {
+        "id": 9,
+        "x_mm": 139.29,
+        "y_mm": 197.0,
+        "width_mm": 58.11,
+        "height_mm": 82.18
+      }
+    ],
+    "note": "Geometric reference only. Not a driver-certified printable area; margins/bleed must be validated."
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": "0.1",
+  "template": {
+    "id": "LPS-19",
+    "name": "Six \u2014 large left plus five",
+    "group": "6 photos",
+    "slots": [
+      {
+        "id": 1,
+        "x": 0.06,
+        "y": 0.06,
+        "width": 0.4,
+        "height": 0.88
+      },
+      {
+        "id": 2,
+        "x": 0.485,
+        "y": 0.06,
+        "width": 0.2075,
+        "height": 0.28
+      },
+      {
+        "id": 3,
+        "x": 0.7175,
+        "y": 0.06,
+        "width": 0.2075,
+        "height": 0.28
+      },
+      {
+        "id": 4,
+        "x": 0.485,
+        "y": 0.36,
+        "width": 0.2075,
+        "height": 0.28
+      },
+      {
+        "id": 5,
+        "x": 0.7175,
+        "y": 0.36,
+        "width": 0.2075,
+        "height": 0.28
+      },
+      {
+        "id": 6,
+        "x": 0.485,
+        "y": 0.66,
+        "width": 0.2075,
+        "height": 0.28
+      }
+    ],
+    "notes": ""
+  },
+  "coordinate_system": "normalized page [0,1]; origin top-left; independent of physical paper size",
+  "page_background": "white",
+  "slot_behaviour": {
+    "fixed_clip_windows": true,
+    "photo_move_scale_rotate_independently": true,
+    "show_page_background_if_uncovered": true,
+    "handles_in_edit_mode": true
+  },
+  "decoration": "separate optional overlay, not included",
+  "a4_reference": {
+    "paper": "A4",
+    "width_mm": 210,
+    "height_mm": 297,
+    "orientation": "portrait",
+    "slot_rectangles_mm": [
+      {
+        "id": 1,
+        "x_mm": 12.6,
+        "y_mm": 17.82,
+        "width_mm": 84.0,
+        "height_mm": 261.36
+      },
+      {
+        "id": 2,
+        "x_mm": 101.85,
+        "y_mm": 17.82,
+        "width_mm": 43.57,
+        "height_mm": 83.16
+      },
+      {
+        "id": 3,
+        "x_mm": 150.68,
+        "y_mm": 17.82,
+        "width_mm": 43.57,
+        "height_mm": 83.16
+      },
+      {
+        "id": 4,
+        "x_mm": 101.85,
+        "y_mm": 106.92,
+        "width_mm": 43.57,
+        "height_mm": 83.16
+      },
+      {
+        "id": 5,
+        "x_mm": 150.68,
+        "y_mm": 106.92,
+        "width_mm": 43.57,
+        "height_mm": 83.16
+      },
+      {
+        "id": 6,
+        "x_mm": 101.85,
+        "y_mm": 196.02,
+        "width_mm": 43.57,
+        "height_mm": 83.16
+      }
+    ],
+    "note": "Geometric reference only. Not a driver-certified printable area; margins/bleed must be validated."
+  }
+}

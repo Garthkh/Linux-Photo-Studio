@@ -1,0 +1,43 @@
+{
+  "schema_version": "0.1",
+  "template": {
+    "id": "LPS-01",
+    "name": "Full page",
+    "group": "1 photo",
+    "slots": [
+      {
+        "id": 1,
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "notes": ""
+  },
+  "coordinate_system": "normalized page [0,1]; origin top-left; independent of physical paper size",
+  "page_background": "white",
+  "slot_behaviour": {
+    "fixed_clip_windows": true,
+    "photo_move_scale_rotate_independently": true,
+    "show_page_background_if_uncovered": true,
+    "handles_in_edit_mode": true
+  },
+  "decoration": "separate optional overlay, not included",
+  "a4_reference": {
+    "paper": "A4",
+    "width_mm": 210,
+    "height_mm": 297,
+    "orientation": "portrait",
+    "slot_rectangles_mm": [
+      {
+        "id": 1,
+        "x_mm": 0,
+        "y_mm": 0,
+        "width_mm": 210,
+        "height_mm": 297
+      }
+    ],
+    "note": "Geometric reference only. Not a driver-certified printable area; margins/bleed must be validated."
+  }
+}

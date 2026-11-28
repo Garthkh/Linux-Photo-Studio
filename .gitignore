@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.bak
+*.BACKUP*
+*.BEFORE_*
+*.tar.gz
+*.zip
+test_prints/
+.env
