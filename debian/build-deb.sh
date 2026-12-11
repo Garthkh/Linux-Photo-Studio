@@ -5,7 +5,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PROJECT="$(dirname "$REPO")"
 PACKAGING="${LPS_PACKAGE_OUTPUT:-$REPO/dist}"
 
-VERSION="${1:-0.1.0~rc3-3}"
+VERSION="${1:-0.1.0~rc3-4}"
 NAME="linux-photo-studio"
 BASELINE="$REPO/debian/resources"
 OUTPUT="$PACKAGING/${NAME}_${VERSION}_all.deb"
@@ -98,11 +98,27 @@ test -f "$DOC/copyright"
 
 echo "===== STANDARDISE PACKAGE PERMISSIONS ====="
 
-chmod -R go-w "$STAGE"
 find "$STAGE" -type d -exec chmod 755 {} +
+find "$STAGE" -type f -exec chmod 644 {} +
 chmod 755 "$STAGE/usr/bin/linux-photo-studio"
-chmod 644 "$STAGE/DEBIAN/control"
-find "$STAGE/usr/share/doc" -type f -exec chmod 644 {} +
+
+echo "===== VERIFY PACKAGE PERMISSIONS ====="
+
+BAD_DIRS=$(find "$STAGE" -type d ! -perm 755 -print)
+
+BAD_FILES=$(find "$STAGE" -type f \
+    ! -path "$STAGE/usr/bin/linux-photo-studio" \
+    ! -perm 644 -print)
+
+if [ -n "$BAD_DIRS" ] || [ -n "$BAD_FILES" ]; then
+    printf '%s\n' "$BAD_DIRS" "$BAD_FILES"
+    echo "ERROR: Incorrect package permissions"
+    exit 1
+fi
+
+test "$(stat -c '%a' "$STAGE/usr/bin/linux-photo-studio")" = 755
+
+echo "PACKAGE PERMISSIONS VERIFIED"
 
 echo "===== BUILD DEBIAN PACKAGE ====="
 

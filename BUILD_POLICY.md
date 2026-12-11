@@ -131,3 +131,30 @@ The file test_print_4x6_borderless.png is specifically
 excluded from public distributions.
 
 This policy applies to all platforms and future editions.
+
+## Mandatory Debian package permissions
+
+Added 11 December 2026 following the RC3-3 startup failure.
+
+Development file permissions must not be inherited blindly
+by the installed application.
+
+The Debian builder must enforce:
+
+- Application and package directories: 755.
+- Python source, artwork, templates and documentation: 644.
+- Executable application launcher: 755.
+- Any future executable or maintainer script must have its
+  permissions explicitly assigned and verified.
+
+The build must stop if permission verification fails.
+
+Package integrity checks alone do not establish that an
+ordinary user can read and execute the installed application.
+
+Every new Debian package must be installed and launched
+as an ordinary user from the desktop before release approval.
+
+RC3-3 failed because lps_shared/text_editor.py inherited
+mode 600 and became owned by root during installation.
+The permanent packaging correction is introduced in RC3-4.
