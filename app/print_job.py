@@ -31,21 +31,11 @@ def prepare_print_job(
     if not media or not media.strip():
         raise ValueError("No paper size selected.")
 
-    if not paper_type or not paper_type.strip():
-        raise ValueError("No paper type selected.")
-
     if driver_options is None:
-        if quality not in ("Normal", "High"):
-            raise ValueError("Unsupported print quality.")
-    else:
-        if not isinstance(driver_options, dict) or not driver_options:
-            raise ValueError("Driver options must be a non-empty dictionary.")
-
-        for name, value in driver_options.items():
-            if not isinstance(name, str) or not name:
-                raise ValueError("Invalid driver option name.")
-            if not isinstance(value, str) or not value:
-                raise ValueError("Invalid driver option value.")
+        from cups_validator import driver_settings
+        driver_options = driver_settings(printer, media, paper_type, quality)
+    if not isinstance(driver_options, dict) or not driver_options:
+        raise ValueError('Invalid driver options')
 
     if not isinstance(copies, int) or not 1 <= copies <= 99:
         raise ValueError("Copies must be between 1 and 99.")
@@ -85,3 +75,15 @@ def prepare_print_job(
         "copies": copies,
         "submitted": False,
     }
+
+
+def submit_print_job(job):
+    """Submit a prepared job using the current CUPS backend.
+
+    Callers retain confirmation, validation and batch error handling.
+    """
+    from subprocess import run
+    return run(
+        job["command"], capture_output=True, text=True,
+        timeout=60, check=True,
+    )

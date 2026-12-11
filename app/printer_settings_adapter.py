@@ -4,6 +4,7 @@ This module never submits print jobs.
 """
 
 from pathlib import Path
+from epson_module import uses_escpr
 
 from printer_profiles import get_printer_profile
 from media_translator import resolve_media
@@ -19,7 +20,7 @@ def prepare_driver_settings(
 ):
     """Return validated driver options for the direct USB Epson queue."""
 
-    if printer != "XP-4200":
+    if not uses_escpr(printer):
         raise ValueError("This adapter currently supports XP-4200 only.")
 
     profile = get_printer_profile(printer)

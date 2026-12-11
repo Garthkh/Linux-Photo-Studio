@@ -1,13 +1,14 @@
-# Application architecture
+# Application architecture — RC3
 
 LPS uses a modular Python and Qt architecture.
 
 ## Integrated application
 
-- preview.py: integrated application entry point
-- main.py: main application interface
+- main.py: integrated application entry point.
+- epson_module.py: Epson-specific functionality.
+- common_print_controls.py: shared printing controls.
 
-## Creative modules
+## Creative studios
 
 - Photo Print
 - Photo Layout
@@ -15,21 +16,26 @@ LPS uses a modular Python and Qt architecture.
 - Free Layout Studio
 - Printer Test Page
 
-## Module integration
+## Shared creative services
 
-- photo_layout_adapter.py
-- business_card_adapter.py
-- free_layout_adapter.py
+The lps_shared directory provides common functionality,
+including:
 
-## Shared services
+- Thumbnail browsing.
+- Background selection.
+- Pattern management.
+- Colour selection.
+- Text editing.
+- Crop-mark generation.
+- Runtime path management.
 
-- Thumbnail browsing
-- Background selection
-- Pattern management
-- Image preview and rendering
-- Writable application directories
+Editable text is intended to remain above photographic
+and decorative image objects.
 
-## Printing services
+Decorative artwork containing text remains an image
+object and may be overlapped by other artwork.
+
+## Common printing engine
 
 - printer_discovery.py
 - printer_profiles.py
@@ -42,8 +48,25 @@ LPS uses a modular Python and Qt architecture.
 - print_renderer.py
 - pdf_renderer.py
 
-The CUPS printing interface provides a foundation for
-future manufacturer-specific editions.
+The printing engine discovers configured queues,
+queries capabilities, validates settings and prepares
+print output.
 
-Future editions should preserve common application
-functionality while allowing printer-specific adaptation.
+Media translation considers advertised driver identifiers,
+including supported borderless and fullbleed formats.
+
+Printer readiness distinguishes applicable non-blocking
+advisories from conditions that prevent printing.
+
+## Platform separation
+
+Ubuntu and macOS share the application foundation.
+
+Operating system dependencies, runtime packaging and
+installation procedures are managed separately.
+
+Future manufacturer-specific editions should retain
+common application functionality while isolating
+printer-specific adaptation.
+
+The Epson Edition remains focused on Epson printers.

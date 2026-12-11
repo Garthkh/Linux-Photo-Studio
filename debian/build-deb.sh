@@ -1,108 +1,121 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT="$(dirname "$REPO")"
+PACKAGING="${LPS_PACKAGE_OUTPUT:-$REPO/dist}"
 
-VERSION="0.1.0~rc2-1"
-ARCH="amd64"
+VERSION="${1:-0.1.0~rc3-3}"
 NAME="linux-photo-studio"
-BUILD="$ROOT/debian-build"
-WHEELS="$BUILD/wheels"
-PKG="$BUILD/${NAME}_${VERSION}_${ARCH}"
-APP="$PKG/opt/linux-photo-studio"
+BASELINE="$REPO/debian/resources"
+OUTPUT="$PACKAGING/${NAME}_${VERSION}_all.deb"
 
-if [[ "$(dpkg --print-architecture)" != "$ARCH" ]]; then
-    echo "This build currently requires amd64."
+test -f "$BASELINE/DEBIAN/control"
+test -f "$REPO/app/main.py"
+test -f "$REPO/LICENSE"
+mkdir -p "$PACKAGING"
+test ! -e "$OUTPUT"
+
+echo "===== VERIFY SYSTEM DEPENDENCIES ====="
+
+/usr/bin/python3 "$REPO/scripts/verify_build.py" --mode system
+
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+
+echo "===== PREPARE PACKAGE STRUCTURE ====="
+
+mkdir -p "$STAGE/DEBIAN"
+mkdir -p "$STAGE/opt/linux-photo-studio"
+mkdir -p "$STAGE/usr/share/doc/linux-photo-studio"
+
+cp "$BASELINE/DEBIAN/control" "$STAGE/DEBIAN/control"
+cp -a "$BASELINE/usr/." "$STAGE/usr/"
+
+sed -i "s/^Version:.*/Version: $VERSION/" \
+    "$STAGE/DEBIAN/control"
+
+echo "===== COPY APPROVED APPLICATION SOURCE ====="
+
+rsync -rt \
+    --exclude='.git/' \
+    --exclude='.venv/' \
+    --exclude='venv/' \
+    --exclude='__pycache__/' \
+    --exclude='*.pyc' \
+    --exclude='*.pyo' \
+    --exclude='*.bak' \
+    --exclude='*.BACKUP*' \
+    --exclude='*.docx' \
+    --exclude='test_print_4x6_borderless.png' \
+    --exclude='test_prints/' \
+    --exclude='requirements.txt' \
+    "$REPO/app/" "$STAGE/opt/linux-photo-studio/"
+
+echo "===== INCLUDE LICENSING DOCUMENTATION ====="
+
+DOC="$STAGE/usr/share/doc/linux-photo-studio"
+
+cp "$REPO/LICENSE" "$DOC/LICENSE"
+cp "$REPO/docs/THIRD_PARTY_NOTICES.md" "$DOC/"
+cp "$REPO/BUILD_POLICY.md" "$DOC/"
+cp "$REPO/docs/ARTWORK_LICENSING_REGISTER.md" "$DOC/"
+
+cat > "$DOC/copyright" <<'COPYRIGHT'
+Package: Linux Photo Studio - Epson Edition
+Copyright: Garth Kay-Hards
+License: GPL-3.0-only
+
+The complete GNU General Public License version 3
+is included in the accompanying LICENSE file.
+
+Third-party components retain their respective licences.
+See THIRD_PARTY_NOTICES.md.
+COPYRIGHT
+
+echo "===== VERIFY PACKAGE CONTENTS ====="
+
+UNWANTED="$(find "$STAGE" \
+    \( -iname '*.so' \
+    -o -iname '*.so.*' \
+    -o -iname '*.whl' \
+    -o -iname '*.dylib' \
+    -o -iname '*.dll' \
+    -o -name 'site-packages' \
+    -o -name '__pycache__' \
+    -o -name '.venv' \
+    -o -iname '*webengine*' \) -print)"
+
+if [ -n "$UNWANTED" ]; then
+    printf '%s\n' "$UNWANTED"
+    echo "ERROR: Unapproved bundled components"
     exit 1
 fi
 
-python3.14 --version
+test -f "$STAGE/opt/linux-photo-studio/main.py"
+test -x "$STAGE/usr/bin/linux-photo-studio"
+test -f "$DOC/copyright"
 
-mkdir -p "$WHEELS"
+echo "===== STANDARDISE PACKAGE PERMISSIONS ====="
 
-python3.14 -m venv "$BUILD/build-venv"
-PYTHON="$BUILD/build-venv/bin/python"
+chmod -R go-w "$STAGE"
+find "$STAGE" -type d -exec chmod 755 {} +
+chmod 755 "$STAGE/usr/bin/linux-photo-studio"
+chmod 644 "$STAGE/DEBIAN/control"
+find "$STAGE/usr/share/doc" -type f -exec chmod 644 {} +
 
-"$PYTHON" -m pip wheel \
-    -r requirements.txt \
-    --wheel-dir "$WHEELS"
+echo "===== BUILD DEBIAN PACKAGE ====="
 
-if [[ -e "$PKG" ]]; then
-    mv "$PKG" "${PKG}.backup.$(date +%Y%m%d-%H%M%S)"
-fi
+dpkg-deb --root-owner-group --build "$STAGE" "$OUTPUT"
 
-mkdir -p "$PKG/DEBIAN" \
-    "$APP/python-libs" \
-    "$PKG/usr/bin" \
-    "$PKG/usr/share/applications" \
-    "$PKG/usr/share/icons/hicolor/256x256/apps"
+echo "===== PACKAGE INFORMATION ====="
 
-cp -a app/. "$APP/"
-cp requirements.txt "$APP/"
+dpkg-deb --info "$OUTPUT"
 
-# Install application licence and third-party acknowledgements.
-DOC="$PKG/usr/share/doc/$NAME"
-mkdir -p "$DOC"
+echo "===== PACKAGE CHECKSUM ====="
 
-install -m 644 LICENSE "$DOC/LICENSE"
-install -m 644 docs/THIRD_PARTY_NOTICES.md "$DOC/THIRD_PARTY_NOTICES.md"
+sha256sum "$OUTPUT"
 
+echo "===== DEBIAN BUILD COMPLETE ====="
 
-"$PYTHON" -m pip install \
-    --no-index \
-    --no-compile \
-    --find-links="$WHEELS" \
-    --target="$APP/python-libs" \
-    -r requirements.txt
-
-cat > "$PKG/usr/bin/linux-photo-studio" <<'LAUNCHER'
-#!/bin/sh
-set -e
-export PYTHONPATH=/opt/linux-photo-studio/python-libs
-export PYTHONDONTWRITEBYTECODE=1
-export PYTHONNOUSERSITE=1
-cd /opt/linux-photo-studio
-exec /usr/bin/python3.14 preview.py "$@"
-LAUNCHER
-
-chmod 755 "$PKG/usr/bin/linux-photo-studio"
-
-cat > "$PKG/usr/share/applications/linux-photo-studio-deb.desktop" <<'DESKTOP'
-[Desktop Entry]
-Type=Application
-Name=Linux Photo Studio — Epson Edition (DEB)
-Comment=Photo printing and creative layouts
-Exec=/usr/bin/linux-photo-studio
-Icon=linux-photo-studio
-Terminal=false
-Categories=Graphics;Photography;
-StartupNotify=true
-DESKTOP
-
-cp flatpak/packaging/icons/256x256.png \
-    "$PKG/usr/share/icons/hicolor/256x256/apps/linux-photo-studio.png"
-
-SIZE="$(du -sk "$PKG" | cut -f1)"
-
-cat > "$PKG/DEBIAN/control" <<CONTROL
-Package: $NAME
-Version: $VERSION
-Architecture: $ARCH
-Maintainer: Garth Kay-Hards
-Section: graphics
-Priority: optional
-Installed-Size: $SIZE
-Depends: python3.14, cups-client, libcups2t64, libgl1, libegl1, libxcb-cursor0
-Description: Linux Photo Studio - Epson Edition
- Photographic printing and creative layout application.
- Includes Photo Print, Photo Layout, Business Card Studio,
- Free Layout Studio and Printer Test Page.
-CONTROL
-
-OUTPUT="$BUILD/${NAME}_${VERSION}_${ARCH}.deb"
-
-dpkg-deb --root-owner-group --build "$PKG" "$OUTPUT"
-
-echo "DEBIAN BUILD COMPLETE"
 ls -lh "$OUTPUT"

@@ -12,7 +12,8 @@ from PySide6.QtWidgets import (QApplication, QWidget, QMainWindow, QVBoxLayout,
     QHBoxLayout, QGridLayout, QScrollArea, QPushButton, QLabel, QComboBox,
     QStackedWidget, QFrame, QMessageBox, QFileDialog, QColorDialog,
     QDialog, QListWidget, QListWidgetItem, QAbstractItemView,
-    QFileSystemModel, QTreeView, QSlider, QTabWidget)
+    QFileSystemModel, QTreeView, QSlider, QTabWidget, QGraphicsScene, QSpinBox, QCheckBox, QGraphicsView)
+from lps_shared.text_editor import TextItem, ObjectHandleView, system_font_selector
 
 BASE = Path(__file__).resolve().parent
 
@@ -95,6 +96,7 @@ class LayoutDrawing(QWidget):
         self.background_mode = "fill"
         self.pattern_scale = 100
         self.print_render_mode = False
+        self.text_scenes = {}
         self.photos = {}
         self.selected = None
         self.drag_origin = None
@@ -295,6 +297,13 @@ class LayoutDrawing(QWidget):
                 painter.setPen(QPen(QColor('#69727c'), 1))
                 painter.drawRect(rect)
 
+        scene = self.text_scenes.get(id(self.photos))
+        if scene is not None and not (getattr(self, "text_view", None) and self.text_view.isVisible()):
+            painter.save()
+            painter.setClipRect(page)
+            scene.render(painter, page, scene.sceneRect())
+            painter.restore()
+
         # Editing-only controls: NOT clipped to the cutout or printed.
         if not self.print_render_mode and self.large and self.selected in self.photos:
             points = self.selection_points()
@@ -351,6 +360,12 @@ class LayoutDrawing(QWidget):
         temporary.pattern_scale = self.pattern_scale
         temporary.photos = photos if photos is not None else self.photos
         temporary.selected = None
+        temporary.text_scenes = self.text_scenes
+        scene = self.text_scenes.get(id(temporary.photos))
+        if scene is not None:
+            for item in scene.selectedItems():
+                item.finish_editing()
+            scene.clearSelection()
         temporary.print_render_mode = True
 
         # page_rect() reserves 26 horizontal and 24 vertical pixels.
@@ -458,6 +473,88 @@ class LayoutDrawing(QWidget):
                 self.zoom_selected(1.10 if event.angleDelta().y() > 0 else 1/1.10)
                 return
 
+class LayoutTextView(ObjectHandleView):
+    """Live transparent text layer; empty space belongs to the photo editor."""
+    def __init__(self, scene, drawing):
+        super().__init__(scene)
+        self.setParent(drawing)
+        self.drawing = drawing
+        self.photo_drag = False
+        self.setFrameShape(QFrame.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setStyleSheet('QGraphicsView { background: transparent; border: 0; }')
+        self.setBackgroundBrush(Qt.NoBrush)
+        self.viewport().setAutoFillBackground(False)
+        self.setAutoFillBackground(False)
+        self.setRenderHint(QPainter.Antialiasing)
+        self.setMouseTracking(True)
+        self.viewport().setMouseTracking(True)
+        drawing.installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        from PySide6.QtCore import QEvent
+        if obj is getattr(self, 'drawing', None) and event.type() == QEvent.Resize:
+            self.align_page()
+        return super().eventFilter(obj, event)
+
+    def align_page(self):
+        self.setGeometry(self.drawing.rect())
+        page = self.drawing.page_rect()
+        rect = self.scene().sceneRect()
+        if page.width() <= 0 or rect.width() <= 0: return
+        self.resetTransform()
+        self.scale(page.width()/rect.width(), page.height()/rect.height())
+        self.centerOn(rect.center())
+        self.raise_()
+
+    def text_hit(self, event):
+        g = self.handle_geometry()
+        if g and any((event.position()-p).manhattanLength()<14 for p in [*g[1], g[3]]):
+            return True
+        return isinstance(self.itemAt(event.pos()), TextItem)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton and not self.text_hit(event):
+            for item in self.scene().selectedItems(): item.finish_editing()
+            self.scene().clearFocus()
+            self.scene().clearSelection()
+            self.photo_drag = True
+            self.drawing.mousePressEvent(event)
+            event.accept()
+            return
+        self.drawing.selected = None
+        self.drawing.update()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self.photo_drag:
+            self.drawing.mouseMoveEvent(event)
+            event.accept()
+        else:
+            super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if self.photo_drag:
+            self.photo_drag = False
+            self.drawing.mouseReleaseEvent(event)
+            event.accept()
+        else:
+            super().mouseReleaseEvent(event)
+
+    def mouseDoubleClickEvent(self, event):
+        if self.text_hit(event):
+            super().mouseDoubleClickEvent(event)
+        else:
+            self.mousePressEvent(event)
+
+    def wheelEvent(self, event):
+        if not isinstance(self.itemAt(event.position().toPoint()), TextItem):
+            self.scene().clearSelection()
+            self.drawing.wheelEvent(event)
+        event.accept()
+
+
 class TemplateTile(QFrame):
     chosen = Signal(str)
     def __init__(self, template):
@@ -508,7 +605,7 @@ class MainWindow(QMainWindow):
 
     def build_catalogue(self):
         page = QWidget(); outer = QVBoxLayout(page)
-        head = QLabel('Photo Layout — Template Catalogue')
+        head = QLabel('PHOTO LAYOUT STUDIO — Template Catalogue')
         head.setStyleSheet('font-size:24px; font-weight:700;')
         outer.addWidget(head)
         sub = QLabel('All 25 layouts are editable. Choose any template to open it. Photographs overflow to new pages automatically.')
@@ -598,7 +695,7 @@ class MainWindow(QMainWindow):
 
         edit_page = QWidget()
         edit_outer = QVBoxLayout(edit_page)
-        self.edit_title = QLabel('Photo Layout — Editing and Printing')
+        self.edit_title = QLabel('PHOTO LAYOUT STUDIO — Editing and Printing')
         self.edit_title.setStyleSheet('font-size:19px; font-weight:700;')
         edit_outer.addWidget(self.edit_title)
         edit_center = QHBoxLayout()
@@ -647,16 +744,37 @@ class MainWindow(QMainWindow):
         self.print_button = QPushButton('Print')
         self.print_button.setEnabled(False)
         self.print_button.clicked.connect(
-            lambda: self.print_requested.emit(self)
+            self.request_print
         )
         self.print_button.setToolTip(
             'Printing will be available when Photo Layout is connected '
             'to the shared Linux Photo Studio printing system.'
         )
-        side.addWidget(self.print_button)
 
+        self.photo_edit_buttons = [smaller, larger, rotate_left, rotate_right, reset, remove_edit]
+        self.text_panel = QWidget()
+        controls = QVBoxLayout(self.text_panel)
+        controls.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        add = QPushButton('Add Text'); add.clicked.connect(self.add_text)
+        delete = QPushButton('Delete Text'); delete.clicked.connect(self.delete_text)
+        row.addWidget(add); row.addWidget(delete); controls.addLayout(row)
+        self.text_font = system_font_selector(); controls.addWidget(self.text_font)
+        self.text_size = QSpinBox(); self.text_size.setRange(6, 80); self.text_size.setValue(16)
+        self.text_size.setSuffix(' pt'); controls.addWidget(self.text_size)
+        row = QHBoxLayout()
+        self.text_bold = QCheckBox('Bold'); self.text_italic = QCheckBox('Italic'); self.text_underline = QCheckBox('Underline')
+        for box in (self.text_bold, self.text_italic, self.text_underline): row.addWidget(box)
+        controls.addLayout(row)
+        self.text_alignment = QComboBox(); self.text_alignment.addItems(['Left', 'Centre', 'Right']); controls.addWidget(self.text_alignment)
+        colour = QPushButton('Text Colour'); colour.clicked.connect(self.choose_text_colour); controls.addWidget(colour)
+        apply = QPushButton('Apply Text Style'); apply.clicked.connect(self.apply_text_style); controls.addWidget(apply)
+        controls.addWidget(QLabel('Double-click text to edit.'))
+        side.addWidget(self.text_panel)
         side.addStretch()
-        edit_center.addWidget(side_widget)
+        side_scroll = QScrollArea(); side_scroll.setWidgetResizable(True)
+        side_scroll.setWidget(side_widget); side_scroll.setFixedWidth(345)
+        edit_center.addWidget(side_scroll)
         self.edit_host = QVBoxLayout()
         edit_center.addLayout(self.edit_host, 1)
         edit_outer.addLayout(edit_center, 1)
@@ -665,12 +783,127 @@ class MainWindow(QMainWindow):
         back_to_selection.clicked.connect(lambda: self.show_workflow(1))
         edit_nav.addWidget(back_to_selection)
         edit_nav.addStretch()
+        pdf_button = QPushButton('Print to PDF')
+        pdf_button.clicked.connect(self.export_pdf)
+        for button in (pdf_button, self.print_button):
+            button.setStyleSheet('QPushButton { background:#337db5; color:white; font-weight:bold; padding:12px; border-radius:6px; } QPushButton:disabled { background:#aab9c5; }')
+            edit_nav.addWidget(button)
         edit_outer.addLayout(edit_nav)
         self.pages.addWidget(edit_page)
         self.update_info()
         self.refresh_page_controls()
 
+    def export_pdf(self):
+        from pdf_renderer import export_layout_pdf
+        self.finish_text_selection()
+        pages = [page for page in self.page_manager.pages if any(
+            isinstance(data, dict) and data.get('pixmap') is not None
+            and not data['pixmap'].isNull() for data in page.values())]
+        if not pages:
+            QMessageBox.information(self, 'Empty layout', 'Please add photographs before exporting.')
+            return
+        path, _ = QFileDialog.getSaveFileName(self, 'Print to PDF',
+            str(Path.home() / 'Documents' / 'PhotoLayout.pdf'), 'PDF files (*.pdf)')
+        if not path:
+            return
+        if not path.lower().endswith('.pdf'):
+            path += '.pdf'
+            if Path(path).exists() and QMessageBox.question(self, 'Replace PDF?',
+                    f'Replace {path}?') != QMessageBox.StandardButton.Yes:
+                return
+        drawing = self.drawing
+        w, h = drawing.paper_width_mm, drawing.paper_height_mm
+        if drawing.landscape:
+            w, h = h, w
+        try:
+            count = export_layout_pdf(path, w, h,
+                (drawing.render_print_image(photos=page, dpi=300) for page in pages))
+        except Exception as error:
+            QMessageBox.warning(self, 'PDF export failed', str(error))
+            return
+        QMessageBox.information(self, 'PDF exported', f'{count} sheet(s) saved to:\n{path}')
+
+    def request_print(self):
+        self.finish_text_selection()
+        self.print_requested.emit(self)
+
+    def current_text_scene(self):
+        key = id(self.drawing.photos)
+        scene = self.drawing.text_scenes.get(key)
+        if scene is None:
+            scene = QGraphicsScene(self)
+            self.drawing.text_scenes[key] = scene
+        w, h = self.drawing.paper_width_mm, self.drawing.paper_height_mm
+        if self.drawing.landscape: w, h = h, w
+        scene.setSceneRect(0, 0, w*72/25.4, h*72/25.4)
+        return scene
+
+    def finish_text_selection(self):
+        view = getattr(self.drawing, 'text_view', None)
+        if view is not None:
+            for item in view.scene().selectedItems(): item.finish_editing()
+            view.scene().clearFocus()
+            view.scene().clearSelection()
+
+    def refresh_text_view(self):
+        view = getattr(self.drawing, 'text_view', None)
+        if self.pages.currentIndex() != 2:
+            if view is not None: view.hide()
+            return
+        scene = self.current_text_scene()
+        if view is None or view.scene() is not scene:
+            if view is not None:
+                self.drawing.removeEventFilter(view)
+                view.hide(); view.deleteLater()
+            view = LayoutTextView(scene, self.drawing)
+            self.drawing.text_view = view
+            scene.selectionChanged.connect(self.sync_text_controls)
+            view.object_transformed.connect(self.sync_text_controls)
+        view.show()
+        view.align_page()
+        self.drawing.update()
+
+    def selected_text(self):
+        items = self.current_text_scene().selectedItems()
+        return items[0] if len(items) == 1 and isinstance(items[0], TextItem) else None
+
+    def add_text(self):
+        scene = self.current_text_scene()
+        scene.clearSelection()
+        self.drawing.selected = None
+        self.drawing.update()
+        item = TextItem(); scene.addItem(item)
+        item.setPos(scene.sceneRect().center() - item.boundingRect().center())
+        item.setSelected(True)
+
+    def delete_text(self):
+        item = self.selected_text()
+        if item is not None: item.scene().removeItem(item)
+
+    def sync_text_controls(self):
+        item = self.selected_text()
+        if item is None: return
+        font = item.font()
+        self.text_font.setCurrentFont(font)
+        self.text_size.setValue(round(font.pointSizeF()))
+        self.text_bold.setChecked(font.bold()); self.text_italic.setChecked(font.italic()); self.text_underline.setChecked(font.underline())
+        self.text_alignment.setCurrentText(item.alignment_name())
+
+    def apply_text_style(self):
+        item = self.selected_text()
+        if item is None: return
+        font = self.text_font.currentFont(); font.setPointSize(self.text_size.value())
+        font.setBold(self.text_bold.isChecked()); font.setItalic(self.text_italic.isChecked()); font.setUnderline(self.text_underline.isChecked())
+        item.apply_character_style(font=font); item.apply_alignment(self.text_alignment.currentText())
+
+    def choose_text_colour(self):
+        item = self.selected_text()
+        if item is None: return
+        colour = QColorDialog.getColor(item.defaultTextColor(), self)
+        if colour.isValid(): item.apply_character_style(color=colour)
+
     def show_workflow(self, index):
+        self.finish_text_selection()
         if index == 2 and not any(self.page_manager.pages):
             QMessageBox.information(self, 'Select photographs', 'Please add photographs to the layout before continuing.')
             return
@@ -678,6 +911,7 @@ class MainWindow(QMainWindow):
         host.addWidget(self.drawing)
         self.drawing.show()
         self.pages.setCurrentIndex(index)
+        self.refresh_text_view()
         self.drawing.update()
 
     def refresh_page_controls(self):
@@ -690,9 +924,11 @@ class MainWindow(QMainWindow):
         self.selection_next.setEnabled(self.next_button.isEnabled())
 
     def show_page(self, index):
+        self.finish_text_selection()
         if self.page_manager.goto(index):
             self.drawing.photos = self.page_manager.current()
             self.drawing.selected = None
+            self.refresh_text_view()
             self.drawing.update()
         self.refresh_page_controls()
 
@@ -755,6 +991,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, 'Unable to load', 'This image could not be opened.')
 
     def choose_mask_background(self):
+        self.finish_text_selection()
         from types import SimpleNamespace
         # Load the canonical shared file directly, independent of competing
         # module-local lps_shared packages on sys.path.
@@ -797,6 +1034,7 @@ class MainWindow(QMainWindow):
         paper_sizes = [(210, 297), (148, 210), (102, 152), (127, 178)]
         self.drawing.set_paper_size(*paper_sizes[self.paper.currentIndex()])
         self.drawing.set_orientation(self.orientation.currentIndex() == 1)
+        if hasattr(self, 'edit_host'): self.refresh_text_view()
         self.status.setText('Page: ' + self.paper.currentText() + '\nOrientation: ' + self.orientation.currentText())
 
     def open_template(self, template_id):
@@ -814,13 +1052,20 @@ class MainWindow(QMainWindow):
             if answer != QMessageBox.Yes:
                 return
         if self.drawing.template['id'] != template_id:
+            self.finish_text_selection()
+            view = getattr(self.drawing, "text_view", None)
+            if view is not None:
+                self.drawing.removeEventFilter(view)
+                view.hide(); view.deleteLater(); self.drawing.text_view = None
+            for scene in self.drawing.text_scenes.values(): scene.deleteLater()
+            self.drawing.text_scenes.clear()
             self.page_manager = PageManager()
             self.drawing.photos = self.page_manager.current()
             self.drawing.selected = None
             self.drawing.template = template
             self.drawing.update()
         self.editor_title.setText(
-            f"{template['id']} — {template['name']} ({len(template['slots'])} photos)")
+            f"PHOTO LAYOUT STUDIO — {template['name']} ({len(template['slots'])} photos)")
         self.refresh_page_controls()
         self.show_workflow(1)
 

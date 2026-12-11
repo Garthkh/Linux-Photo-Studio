@@ -1,22 +1,28 @@
 # Debian package installation
 
-## Release Candidate 2
+## Release Candidate 3
 
-Package: linux-photo-studio_0.1.0~rc2-1_amd64.deb
+Package:
+
+    linux-photo-studio_0.1.0~rc3-3_all.deb
 
 Reference environment:
 
 - Ubuntu 26.04.1 LTS
-- Architecture: amd64
-- Python 3.14.4
-- PySide6 6.12.0
+- Python 3.14
+- Compatible Ubuntu PySide6 system packages
 - CUPS 2.4.16
 
 ## Installation
 
-    sudo apt install ./linux-photo-studio_0.1.0~rc2-1_amd64.deb
+When the approved package is published, download it
+and verify its published checksum.
 
-Open Linux Photo Studio - Epson Edition (DEB)
+From the download directory:
+
+    sudo apt install ./linux-photo-studio_0.1.0~rc3-3_all.deb
+
+Open Linux Photo Studio - Epson Edition
 from the Applications menu.
 
 ## Removal
@@ -27,40 +33,54 @@ from the Applications menu.
 
 - Application: /opt/linux-photo-studio
 - Launcher: /usr/bin/linux-photo-studio
-- Bundled Python libraries
 - Desktop launcher and application icon
-- Writable print output in the user XDG data directory
+- Licensing documents: /usr/share/doc/linux-photo-studio
 
-No Python dependency downloads are required during installation.
+The package uses operating system dependencies.
+Python, Qt, PySide6, Shiboken6 and CUPS runtimes
+are not bundled.
+
+APT may download required system dependencies.
+
+The package is architecture-independent, but
+compatible system dependencies are required.
 
 ## Verification
 
-28 November 2026:
+11 December 2026:
 
-- Debian package successfully built.
-- Compressed package size: approximately 194 MiB.
+- RC3-3 package successfully built.
+- Package size approximately 9.6 MiB.
+- Application contents verified against master source.
+- Personal development artwork excluded.
+- Licensing documentation included.
 - Installation through APT successful.
-- Application launch and printing tested.
-- Ubuntu desktop integration successful.
+- Installed package version verified.
+- Installed file integrity verified.
 
-## Outstanding work
-
-- Clean-system dependency verification.
-- Independent Linux Mint testing.
-- Epson Gutenprint driver compatibility testing.
-- Final licensing and redistribution review.
+Final installed application acceptance remains pending.
 
 ## Automated package build
 
-From the repository root, run:
+From the repository root:
 
-    ./debian/build-deb.sh
+    bash debian/build-deb.sh
 
-The script prepares the Python build environment,
-collects the pinned dependencies, assembles the
-application and generates the Debian package.
+Default output directory:
 
-Output directory: debian-build/
+    dist/
 
-Automated build successfully verified on
-Ubuntu 26.04.1 LTS, amd64, 28 November 2026.
+An alternative output directory may be specified
+using LPS_PACKAGE_OUTPUT.
+
+The builder verifies required system dependencies,
+assembles approved application resources, includes
+licensing documentation, checks package contents,
+standardises permissions and generates a checksum.
+
+See BUILD_POLICY.md for permanent build requirements.
+
+## Compatibility
+
+Other Linux distributions and hardware architectures
+require independent validation.

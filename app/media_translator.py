@@ -4,25 +4,7 @@ Capability recognition only.
 Does not approve printers or submit print jobs.
 """
 
-KNOWN_MEDIA = {
-    "EPSON_XP_4200_Series_USB": {
-        "4x6": "4x6",
-        "4x6_borderless": "4x6.Borderless",
-        "5x7": "5x7",
-        "A5": "A5",
-        "A4": "A4",
-    },
-    "XP-4200": {
-        "4x6": "4X6FULL",
-        "4x6_borderless": "T4X6FULL",
-        "5x7": "2L",
-        "5x7_borderless": "T2L",
-        "A4": "A4",
-        "A4_borderless": "TA4",
-        "A5": "A5",
-    },
-}
-
+from epson_module import KNOWN_MEDIA
 
 def resolve_media(printer, requested, advertised):
     """Return an exact advertised identifier, or None.
@@ -31,12 +13,22 @@ def resolve_media(printer, requested, advertised):
     verified print settings.
     """
     mapping = KNOWN_MEDIA.get(printer, {})
-    identifier = mapping.get(requested)
+    candidates = [mapping.get(requested)]
 
-    if not isinstance(identifier, str):
-        return None
+    if requested.endswith("_borderless"):
+        paper = requested.removesuffix("_borderless")
+        candidates.extend((
+            paper + ".Borderless",
+            paper + ".Fullbleed",
+        ))
+    else:
+        candidates.append(requested)
 
-    return identifier if identifier in advertised else None
+    for identifier in candidates:
+        if isinstance(identifier, str) and identifier in advertised:
+            return identifier
+
+    return None
 
 
 

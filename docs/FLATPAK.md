@@ -1,3 +1,17 @@
+# Flatpak development status
+
+> **RC3 status: DEFERRED**
+>
+> The following instructions are retained as historical
+> RC2 development documentation.
+>
+> They are not an approved RC3 build procedure.
+> The current source entry point, dependency policy,
+> packaging configuration and licensing requirements
+> must be reconciled before Flatpak development resumes.
+
+---
+
 # Flatpak build instructions
 
 ## Reference environment

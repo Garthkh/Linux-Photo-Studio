@@ -73,9 +73,20 @@ Linux Photo Studio is licensed under GPL-3.0-only.
 The native installer obtains its Python dependencies
 from their upstream distribution sources.
 
-The Debian and Flatpak packages contain bundled
-third-party components and will be released separately
-following completion of their redistribution review.
+The RC3 Debian package uses operating system
+dependencies and does not bundle Python, Qt, PySide6,
+Shiboken6 or CUPS libraries.
+
+The native Python installation uses the approved
+dependencies recorded in requirements.txt and
+BUILD_POLICY.md.
+
+The Intel macOS distribution contains bundled
+runtime components and requires a separate
+redistribution review before public release.
+
+The Flatpak packaging remains under development
+and is not an approved RC3 distribution.
 
 Collected upstream licence documents and source
 references are retained in the licenses directory.

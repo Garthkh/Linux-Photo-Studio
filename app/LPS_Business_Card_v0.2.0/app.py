@@ -33,56 +33,7 @@ def pattern_image(path, width=160, height=100):
     return QImage(str(path))
 
 
-class TextItem(QGraphicsTextItem):
-    def __init__(self, text='Your text', size=16, color='#17324d'):
-        super().__init__(text)
-        f=QFont('DejaVu Sans',size); self.setFont(f); self.setDefaultTextColor(QColor(color))
-        self.setTextInteractionFlags(Qt.NoTextInteraction)
-        self.setFlags(QGraphicsItem.ItemIsMovable | QGraphicsItem.ItemIsSelectable | QGraphicsItem.ItemIsFocusable)
-        self.setZValue(5)
-    def mouseDoubleClickEvent(self,event):
-        # Editing is explicitly entered only by double-click, not by selection.
-        self.setTextInteractionFlags(Qt.TextEditorInteraction)
-        self.setFocus(Qt.MouseFocusReason)
-        super().mouseDoubleClickEvent(event)
-        cursor = self.textCursor()
-        cursor.clearSelection()
-        self.setTextCursor(cursor)
-
-    def finish_editing(self):
-        if self.textInteractionFlags() != Qt.NoTextInteraction:
-            cursor = self.textCursor()
-            cursor.clearSelection()
-            self.setTextCursor(cursor)
-            self.setTextInteractionFlags(Qt.NoTextInteraction)
-            self.update()
-
-    def focusOutEvent(self,event):
-        self.finish_editing()
-        super().focusOutEvent(event)
-
-    def apply_character_style(self, font=None, color=None):
-        """Format the complete text, including characters edited in-place."""
-        from PySide6.QtGui import QTextCursor, QTextCharFormat
-        if font is not None:
-            self.setFont(font)
-            self.document().setDefaultFont(font)
-        if color is not None:
-            self.setDefaultTextColor(QColor(color))
-        cursor = QTextCursor(self.document())
-        cursor.select(QTextCursor.Document)
-        fmt = QTextCharFormat()
-        if font is not None:
-            fmt.setFont(font)
-        if color is not None:
-            fmt.setForeground(QColor(color))
-        cursor.mergeCharFormat(fmt)
-
-    def serialize(self):
-        return {'type':'text','text':self.toPlainText(),'x':self.x(),'y':self.y(),
-                'font':self.font().family(),'size':self.font().pointSizeF(),
-                'bold':self.font().bold(),'italic':self.font().italic(),
-                'color':self.defaultTextColor().name()}
+from lps_shared.text_editor import TextItem, system_font_selector, ObjectHandleView
 
 
 class PictureItem(QGraphicsPixmapItem):
@@ -103,7 +54,7 @@ class PictureItem(QGraphicsPixmapItem):
                 'scale':self.scale(),'rotation':self.rotation()}
 
 
-class CardView(QGraphicsView):
+class CardView(ObjectHandleView):
     def __init__(self,scene):
         super().__init__(scene)
         self.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform | QPainter.TextAntialiasing)
@@ -119,7 +70,7 @@ class CardView(QGraphicsView):
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
-        self.fitInView(self.scene().sceneRect().adjusted(-12,-12,12,12),Qt.KeepAspectRatio)
+        self.fitInView(self.scene().sceneRect().adjusted(-32,-32,32,32),Qt.KeepAspectRatio)
 
 
 class CardEditor(QWidget):
@@ -189,7 +140,7 @@ class CardEditor(QWidget):
             self.inner_border.setPen(QPen(QColor(self.border_color),max(.5,self.border_width*MM)))
         else: self.inner_border.setPen(Qt.NoPen)
         self.scene.addItem(self.inner_border)
-        self.view.fitInView(self.scene.sceneRect().adjusted(-12,-12,12,12),Qt.KeepAspectRatio)
+        self.view.fitInView(self.scene.sceneRect().adjusted(-32,-32,32,32),Qt.KeepAspectRatio)
     def content_items(self):
         return [x for x in self.scene.items() if isinstance(x,(TextItem,PictureItem))]
     def selected(self):
@@ -221,7 +172,9 @@ class CardEditor(QWidget):
                 if d['type']=='text':
                     x=TextItem(d['text'],int(d.get('size',16)),d.get('color','#17324d'))
                     f=x.font(); f.setFamily(d.get('font','DejaVu Sans')); f.setPointSizeF(float(d.get('size',16)))
-                    f.setBold(d.get('bold',False)); f.setItalic(d.get('italic',False)); x.apply_character_style(font=f, color=d.get('color','#17324d'))
+                    f.setBold(d.get('bold',False)); f.setItalic(d.get('italic',False)); f.setUnderline(d.get('underline',False)); x.apply_character_style(font=f, color=d.get('color','#17324d'))
+                    x.apply_alignment(d.get('alignment','Left'))
+                    x.setTransformOriginPoint(x.boundingRect().center()); x.setRotation(d.get('rotation',0))
                     x.setTextInteractionFlags(Qt.NoTextInteraction)
                 else:
                     x=PictureItem(d['path']); x.setScale(d.get('scale',x.scale())); x.setRotation(d.get('rotation',0))
@@ -254,21 +207,30 @@ class MainWindow(QMainWindow):
         root.addWidget(QLabel('Edit on the card • Drag objects to position'))
         # The same live editor remains visible on both steps.
         body=QHBoxLayout(); body.setSpacing(6); root.addLayout(body,1)
-        self.control_pages=QStackedWidget(); body.addWidget(self.control_pages, 4)
-        def control_page():
+        self.control_pages=QStackedWidget(); body.addWidget(self.control_pages, 3)
+        def control_page(project_header=False):
             scroll=QScrollArea(); scroll.setWidgetResizable(True)
             scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-            panel=QWidget(); layout=QHBoxLayout(panel); layout.setContentsMargins(3,3,3,3); layout.setSpacing(6)
+            panel=QWidget(); outer=QVBoxLayout(panel); outer.setContentsMargins(3,3,3,3); outer.setSpacing(16)
+            layout=QHBoxLayout(); layout.setSpacing(6)
+            if project_header:
+                self.project_header=outer
+            outer.addLayout(layout,1)
             left=QVBoxLayout(); right=QVBoxLayout()
             layout.addLayout(left,1); layout.addLayout(right,1)
             scroll.setWidget(panel); self.control_pages.addWidget(scroll)
             return left,right
-        select_left,select_middle=control_page()
+        select_left,select_middle=control_page(project_header=True)
         design_left,design_middle=control_page()
-        project=QGroupBox('Project'); pl=QGridLayout(project)
-        pl.addWidget(button('New',self.new_project),0,0); pl.addWidget(button('Open…',self.open_project),0,1)
+        design_middle.parent().setStretch(1,0)
+        design_middle.setContentsMargins(0,0,0,0)
+        project=QGroupBox('Your Project'); pl=QGridLayout(project)
+        pl.addWidget(button('Open Project',self.open_project),0,0,1,2)
         pl.addWidget(button('Save',self.save_project),1,0); pl.addWidget(button('Save As…',self.save_as),1,1)
-        select_left.addWidget(project)
+        self.project_name=QLabel('Project: Untitled'); self.project_name.setWordWrap(True)
+        pl.addWidget(self.project_name,2,0,1,2)
+        pl.addWidget(button('New Project',self.new_project),3,0,1,2)
+        self.project_header.insertWidget(0,project)
         cardbox=QGroupBox('Card size & templates'); cl=QVBoxLayout(cardbox)
         self.sizebox=QComboBox(); self.sizebox.addItems(SIZES); self.sizebox.currentTextChanged.connect(self.change_size)
         cl.addWidget(self.sizebox)
@@ -279,21 +241,24 @@ class MainWindow(QMainWindow):
         tl.addWidget(button('＋ Add text',self.add_text))
         self.textedit=QTextEdit(); self.textedit.setPlaceholderText('Selected text content (multiple lines supported)'); self.textedit.setFixedHeight(70); tl.addWidget(self.textedit)
         tl.addWidget(button('Update text',self.update_text))
-        fontrow=QHBoxLayout(); self.fontbox=QComboBox(); self.fontbox.addItems(['DejaVu Sans','Liberation Sans','Noto Sans','DejaVu Serif','Liberation Serif','Ubuntu','FreeSans'])
+        fontrow=QHBoxLayout(); self.fontbox=system_font_selector()
         self.fontsize=QSpinBox(); self.fontsize.setRange(6,80); self.fontsize.setValue(16)
         tl.addWidget(QLabel('Font:')); tl.addWidget(self.fontbox)
         fontrow.addWidget(QLabel('Size:')); fontrow.addWidget(self.fontsize,1); tl.addLayout(fontrow)
         stylerow=QHBoxLayout(); self.bold=QCheckBox('Bold'); self.italic=QCheckBox('Italic')
         stylerow.addWidget(self.bold); stylerow.addWidget(self.italic)
+        self.underline=QCheckBox('Underline'); stylerow.addWidget(self.underline)
+        self.alignment=QComboBox(); self.alignment.addItems(['Left','Centre','Right'])
+        tl.addWidget(QLabel('Alignment:')); tl.addWidget(self.alignment)
         tl.addLayout(stylerow); tl.addWidget(button('Text colour…',self.text_color))
         tl.addWidget(button('Apply font',self.apply_font)); design_left.addWidget(textbox)
-        imagebox=QGroupBox('Images & logos'); il=QVBoxLayout(imagebox)
+        imagebox=QGroupBox('Object Controls'); il=QVBoxLayout(imagebox)
         il.addWidget(button('Add image…',self.add_image))
-        transform=QVBoxLayout(); transform.addWidget(button('− Smaller',lambda:self.scale_selected(.9)))
+        transform=QHBoxLayout(); transform.addWidget(button('− Smaller',lambda:self.scale_selected(.9)))
         transform.addWidget(button('＋ Larger',lambda:self.scale_selected(1.1))); il.addLayout(transform)
-        rotate=QVBoxLayout(); rotate.addWidget(button('↶ Rotate −15°',lambda:self.rotate_selected(-15)))
+        rotate=QHBoxLayout(); rotate.addWidget(button('↶ Rotate −15°',lambda:self.rotate_selected(-15)))
         rotate.addWidget(button('↷ Rotate +15°',lambda:self.rotate_selected(15))); il.addLayout(rotate)
-        il.addWidget(button('Delete object',self.delete_selected)); design_middle.addWidget(imagebox)
+        il.addWidget(button('Delete object',self.delete_selected)); self.object_controls=imagebox
         bgbox=QGroupBox('Background & border'); bl=QVBoxLayout(bgbox)
         bl.addWidget(button('Colours &\nPatterns…',self.background))
         border_hint=QLabel('Border (independent of background):'); border_hint.setWordWrap(True); bl.addWidget(border_hint)
@@ -311,8 +276,6 @@ class MainWindow(QMainWindow):
         self.gap=QDoubleSpinBox(); self.gap.setRange(0,10); self.gap.setValue(3); self.gap.setSuffix(' mm card gap')
         ol.addWidget(self.gap)
         self.cuts=QCheckBox('Show crop marks'); self.cuts.setChecked(True); ol.addWidget(self.cuts)
-        ol.addWidget(button('Print to PDF…',self.export_pdf))
-        ol.addWidget(button('Print cards…',self.print_sheet))
         print_hint=QLabel('Front and back export separately.\nTest alignment before duplex printing.'); print_hint.setWordWrap(True); ol.addStretch(1)
         self.output_panel=QScrollArea(); self.output_panel.setWidgetResizable(True)
         self.output_panel.setWidget(output)
@@ -349,8 +312,14 @@ class MainWindow(QMainWindow):
         preview_panel=QWidget(); preview_layout=QVBoxLayout(preview_panel)
         preview_layout.setContentsMargins(0,0,0,0)
         preview_layout.addWidget(self.tabs,1)
+        preview_layout.addWidget(self.object_controls,0)
         self.print_hint=print_hint
         preview_layout.addWidget(self.print_hint)
+        self.print_buttons=QWidget(); print_row=QHBoxLayout(self.print_buttons)
+        print_row.setContentsMargins(0,0,0,0); print_row.addStretch(1)
+        print_row.addWidget(button('Print to PDF',self.export_pdf))
+        print_row.addWidget(button('Print',self.print_sheet))
+        preview_layout.addWidget(self.print_buttons)
         body.addWidget(preview_panel,5)
         body.addWidget(self.output_panel, 2)
         nav=QHBoxLayout(); root.addLayout(nav)
@@ -365,12 +334,20 @@ class MainWindow(QMainWindow):
         self._active_text = None
         for ed in (self.front,self.back):
             ed.scene.selectionChanged.connect(self.selection_changed)
+            ed.view.object_transformed.connect(self.selection_changed)
         self.textedit.textChanged.connect(self.panel_text_changed)
+        self.fontbox.currentFontChanged.connect(self.apply_font)
+        self.fontsize.valueChanged.connect(self.apply_font)
+        self.alignment.currentTextChanged.connect(self.apply_font)
+        for control in (self.bold, self.italic, self.underline):
+            control.toggled.connect(self.apply_font)
         self.apply_template()
     def show_step(self,index):
         self.control_pages.setCurrentIndex(index)
         self.output_panel.setVisible(index==1)
+        self.object_controls.setVisible(index==1)
         self.print_hint.setVisible(index==1)
+        self.print_buttons.setVisible(index==1)
         self.previous_button.setVisible(index==1)
         self.next_button.setVisible(index==0)
         self.page_title.setText('BUSINESS CARD STUDIO — '+('Card Selection' if index==0 else 'Design & Printing'))
@@ -400,6 +377,7 @@ class MainWindow(QMainWindow):
         font, colour = item.font(), item.defaultTextColor()
         item.setPlainText(value)
         item.apply_character_style(font=font, color=colour)
+        item.apply_alignment(item.alignment_name())
         self._syncing_text = False
 
     def selection_changed(self):
@@ -413,10 +391,11 @@ class MainWindow(QMainWindow):
             self.track_text(x)
             self._syncing_text = True
             self.textedit.setPlainText(x.toPlainText())
-            self._syncing_text = False
-            self.fontbox.setCurrentText(x.font().family())
+            self.fontbox.setCurrentFont(x.font())
             self.fontsize.setValue(max(6,int(x.font().pointSizeF())))
             self.bold.setChecked(x.font().bold()); self.italic.setChecked(x.font().italic())
+            self.underline.setChecked(x.font().underline()); self.alignment.setCurrentText(x.alignment_name())
+            self._syncing_text = False
         else:
             self._syncing_text = True
             self.textedit.clear()
@@ -442,7 +421,13 @@ class MainWindow(QMainWindow):
         e=self.current(); e.size_mm=SIZES[self.sizebox.currentText()]; e.refresh_decoration()
     def add_text(self,text=None,x=30,y=25,size=16,color='#17324d',bold=False):
         e=self.current(); it=TextItem(text or 'Double-click to edit',size,color)
-        f=it.font(); f.setBold(bold); it.setFont(f); it.setPos(x,y)
+        f=it.font()
+        f.setBold(bold)
+        it.apply_character_style(font=f)
+        it.setTextWidth(-1)
+        it.adjustSize()
+        it.apply_alignment('Left')
+        it.setPos(x,y)
         it.setTextInteractionFlags(Qt.NoTextInteraction); e.scene.addItem(it)
         self.track_text(it)
         e.scene.clearSelection(); it.setSelected(True)
@@ -456,11 +441,18 @@ class MainWindow(QMainWindow):
         if isinstance(it,TextItem):
             colour=standard_colour(it.defaultTextColor().name(), 'Text colour', self)
             if colour.isValid(): it.apply_character_style(color=colour)
-    def apply_font(self):
+    def apply_font(self, *_):
+        if self._syncing_text: return
         it=self.current().selected()
         if not isinstance(it,TextItem): return
-        f=it.font(); f.setFamily(self.fontbox.currentText()); f.setPointSize(self.fontsize.value())
-        f.setBold(self.bold.isChecked()); f.setItalic(self.italic.isChecked()); it.apply_character_style(font=f)
+        self._syncing_text = True
+        try:
+            f=self.fontbox.currentFont(); f.setPointSize(self.fontsize.value())
+            f.setBold(self.bold.isChecked()); f.setItalic(self.italic.isChecked()); f.setUnderline(self.underline.isChecked())
+            it.apply_character_style(font=f)
+            it.apply_alignment(self.alignment.currentText())
+        finally:
+            self._syncing_text = False
     def add_image(self):
         from lps_shared.thumbnail_browser import choose_image
         path = choose_image(self)
@@ -485,6 +477,7 @@ class MainWindow(QMainWindow):
             it.setPos(it.pos()+centre-it.sceneBoundingRect().center())
         elif isinstance(it,TextItem):
             f=it.font(); f.setPointSizeF(max(6,min(90,f.pointSizeF()*factor))); it.apply_character_style(font=f)
+            self.selection_changed()
     def rotate_selected(self,deg):
         it=self.current().selected()
         if it:
@@ -543,6 +536,7 @@ class MainWindow(QMainWindow):
         self.front.restore({})
         self.back.restore({})
         self.project_path = None
+        self.project_name.setText('Project: Untitled')
         self.templates.setCurrentIndex(0)
         self.sync_controls()
         self.statusBar().showMessage('New blank card project')
@@ -551,6 +545,7 @@ class MainWindow(QMainWindow):
         data={'format':'LPS-BusinessCard','version':1,'front':self.front.serialize(),'back':self.back.serialize()}
         try:
             Path(self.project_path).write_text(json.dumps(data,indent=2),encoding='utf-8')
+            self.project_name.setText('Project: '+Path(self.project_path).name)
             self.statusBar().showMessage('Saved: '+self.project_path)
         except OSError as e: QMessageBox.critical(self,'Save failed',str(e))
     def save_as(self):
@@ -566,6 +561,7 @@ class MainWindow(QMainWindow):
             if data.get('format')!='LPS-BusinessCard':raise ValueError('Not an LPS business card project')
             missing=self.front.restore(data['front'])+self.back.restore(data['back'])
             self.project_path=p; self.sync_controls()
+            self.project_name.setText('Project: '+Path(p).name)
             self.statusBar().showMessage(f'Opened project: {Path(p).name}')
             if missing: QMessageBox.warning(self,'Missing images','Some referenced images could not be loaded:\n'+'\n'.join(missing[:6]))
         except (OSError,ValueError,KeyError) as ex: QMessageBox.critical(self,'Open failed',str(ex))
@@ -581,19 +577,19 @@ class MainWindow(QMainWindow):
         sx=page_px.width()/sw; sy=page_px.height()/sh
         left=(sw-(cols*cw+(cols-1)*gap))/2
         top=(sh-(rows*ch+(rows-1)*gap))/2
+        from lps_shared.crop_marks import draw_crop_marks
+
+        card_rectangles = []
         painter.save(); painter.setRenderHint(QPainter.Antialiasing,True)
         for r in range(rows):
             for c in range(cols):
                 x=(left+c*(cw+gap))*sx; y=(top+r*(ch+gap))*sy
                 target=QRectF(x,y,cw*sx,ch*sy)
                 painter.save(); painter.setClipRect(target); ed.render_to(painter,target); painter.restore()
-                if self.cuts.isChecked():
-                    pen=QPen(QColor('#444444')); pen.setWidthF(.15*min(sx,sy)); painter.setPen(pen)
-                    d=2.5*min(sx,sy); xx=target.left(); yy=target.top(); xx2=target.right(); yy2=target.bottom()
-                    for xx0,dx in ((xx,-1),(xx2,1)):
-                        for yy0,dy in ((yy,-1),(yy2,1)):
-                            painter.drawLine(QPointF(xx0+dx*d,yy0),QPointF(xx0+dx*d*.25,yy0))
-                            painter.drawLine(QPointF(xx0,yy0+dy*d),QPointF(xx0,yy0+dy*d*.25))
+                card_rectangles.append(target)
+
+        if self.cuts.isChecked():
+            draw_crop_marks(painter, card_rectangles, sx, sy)
         painter.restore()
         return cols*rows
     def export_pdf(self):
@@ -614,14 +610,43 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self,'PDF exported',f'Created {n} cards on one sheet.\n{path}\n\nPrint at 100% / Actual size. Verify alignment before cutting.')
         except Exception as ex: QMessageBox.critical(self,'PDF export failed',str(ex))
     def print_sheet(self):
-        printer=QPrinter(QPrinter.HighResolution); printer.setFullPage(True)
-        sw,sh=self.sheet_info(); printer.setPageSize(QPageSize(QSizeF(sw,sh),QPageSize.Millimeter))
-        dialog=QPrintDialog(printer,self)
+        from PySide6.QtWidgets import QFormLayout, QDialogButtonBox, QSpinBox
+        from printer_discovery import discover_printers, preferred_printer
+        from common_print_controls import bind_settings
+        from media_translator import resolve_media
+        from printer_readiness import check_printer_readiness, print_confirmation
+        from print_job import prepare_print_job, submit_print_job
+        from tempfile import TemporaryDirectory
+        dialog=QDialog(self); dialog.setWindowTitle('Business Cards — Print Settings')
+        form=QFormLayout(dialog)
+        printer=QComboBox(); media=QComboBox(); quality=QComboBox(); copies=QSpinBox(); copies.setRange(1,99)
+        paper='A4' if self.sheetbox.currentText().startswith('A4') else 'Letter'
+        printers=[p for p in discover_printers() if resolve_media(p['name'],paper,p['media_sizes'])]
+        for p in printers: printer.addItem(p['name'],p)
+        printer.setCurrentText(preferred_printer(printers) or '')
+        bind_settings(printer,media,quality)
+        form.addRow('Printer:',printer); form.addRow('Paper size:',QLabel(paper)); form.addRow('Paper type:',media); form.addRow('Print quality:',quality); form.addRow('Copies:',copies)
+        buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel); buttons.accepted.connect(dialog.accept); buttons.rejected.connect(dialog.reject); form.addRow(buttons)
         if dialog.exec()!=QDialog.Accepted:return
-        p=QPainter(printer)
-        try: self.render_sheet(p,QRectF(0,0,printer.width(),printer.height()),self.current())
+        try:
+            selected=printer.currentData()
+            if not selected: raise ValueError('No compatible printer selected')
+            name=selected['name']; size=resolve_media(name,paper,selected['media_sizes'])
+            readiness=check_printer_readiness(name)
+            if not readiness['ready']: raise ValueError('; '.join(readiness['problems']))
+            with TemporaryDirectory(prefix='lps_cards_') as directory:
+                path=str(Path(directory)/'cards.pdf'); sw,sh=self.sheet_info()
+                writer=QPdfWriter(path); writer.setResolution(300)
+                writer.setPageSize(QPageSize(QSizeF(sw,sh),QPageSize.Millimeter)); writer.setPageMargins(QMarginsF(0,0,0,0),QPageLayout.Millimeter)
+                painter=QPainter(writer)
+                if not painter.isActive(): raise OSError('Could not start PDF writer')
+                try: self.render_sheet(painter,QRectF(0,0,writer.width(),writer.height()),self.current())
+                finally: painter.end()
+                del painter,writer
+                job=prepare_print_job(path,name,size,media.currentData(),quality.currentData(),copies.value())
+                submit_print_job(job)
+            QMessageBox.information(self,'Printing',print_confirmation('Print job submitted.', readiness))
         except Exception as ex: QMessageBox.critical(self,'Printing failed',str(ex))
-        finally:p.end()
 
 
 def main():

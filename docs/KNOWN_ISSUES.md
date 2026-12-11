@@ -1,35 +1,40 @@
-# Known issues and limitations
+# Known issues and limitations — RC3
 
-## RC2 public beta
+## Printer compatibility
 
-- Initial development and physical printing tests
-  have centred on the Epson XP-4200.
+- Physical development testing has centred on the
+  Epson Expression Home XP-4200.
+- Additional Epson printer models require testing.
+- Other manufacturers are not formally supported
+  by the Epson Edition.
+- Printer capabilities depend on the installed driver
+  and configured operating system print queue.
 
-- Compatibility with other Epson printer models
-  requires further testing.
+## Printing and layout
 
-- Borderless printing and available paper sizes
-  depend on printer and driver capabilities.
-
-- RC2 uses specific CUPS printer queue names:
-  EPSON_XP_4200_Series_USB and XP-4200.
-  Automatic recognition of alternative queue names
-  is reserved for future development.
-
+- Borderless availability depends on the printer,
+  driver, media and paper size.
+- Borderless overprint and cropping may vary.
 - Exact business card alignment may vary according
   to printer feed and margin characteristics.
+- PDF output is supported; importing PDF documents
+  as background images is not a supported feature.
 
-- Temporary print-output retention remains an area
-  for future improvement.
+## Platform compatibility
 
-- Other Linux distributions and Python versions
-  have not yet been formally verified.
+- Ubuntu 26.04.1 LTS is the primary reference platform.
+- Other Linux distributions require validation.
+- Intel macOS replacement packaging remains pending.
+- Apple Silicon and Windows require separate testing.
+- Flatpak distribution is deferred.
 
-## Future development
+## Documentation
 
-- Additional Epson printer model testing.
-- Expanded user documentation.
-- Debian and Flatpak public distributions following
-  completion of bundled dependency licensing review.
+Expanded user and developer manuals are in preparation.
+
+## Release validation
+
+Final acceptance testing and applicable distribution
+approval must be completed before installer publication.
 
 Feedback from public beta testers is welcomed.

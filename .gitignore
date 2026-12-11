@@ -21,3 +21,4 @@ flatpak/dependencies/
 # Debian generated package files
 debian-build/
 *.deb
+test_print_4x6_borderless.png

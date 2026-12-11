@@ -83,3 +83,42 @@ def create_print_pdf(
         "width_mm": width_mm,
         "height_mm": height_mm,
     }
+
+
+def export_layout_pdf(output_path, width_mm, height_mm, images):
+    """Write rendered layout sheets to one physically sized PDF."""
+    from PySide6.QtCore import QMarginsF
+    from PySide6.QtGui import QPageLayout
+    from PySide6.QtCore import QSaveFile, QIODevice
+
+    device = QSaveFile(str(output_path))
+    if not device.open(QIODevice.OpenModeFlag.WriteOnly):
+        raise RuntimeError(device.errorString())
+    try:
+        writer = QPdfWriter(device)
+        writer.setResolution(300)
+        writer.setPageSize(QPageSize(QSizeF(width_mm, height_mm), QPageSize.Millimeter))
+        writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout.Millimeter)
+        painter = QPainter(writer)
+        if not painter.isActive():
+            raise RuntimeError("Unable to create PDF.")
+        try:
+            count = 0
+            for image in images:
+                if image.isNull():
+                    raise RuntimeError("Layout renderer returned an empty image.")
+                if count and not writer.newPage():
+                    raise RuntimeError("Unable to add PDF page.")
+                painter.drawImage(QRectF(0, 0, writer.width(), writer.height()), image)
+                count += 1
+            if not count:
+                raise RuntimeError("No layout sheets to export.")
+        finally:
+            painter.end()
+        del painter, writer
+        if not device.commit():
+            raise RuntimeError(device.errorString())
+    except Exception:
+        device.cancelWriting()
+        raise
+    return count

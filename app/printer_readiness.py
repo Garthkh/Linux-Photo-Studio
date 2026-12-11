@@ -88,8 +88,21 @@ def check_printer_readiness(printer):
     if not accepts_jobs:
         problems.append("Printer queue is not accepting jobs.")
 
-    if alerts.lower() not in ("none", ""):
-        problems.append(f"CUPS reports alerts: {alerts}")
+    advisory = {
+        "toner-low", "toner-low-warning", "toner-empty-warning",
+        "marker-supply-low", "marker-supply-low-warning",
+        "marker-supply-empty-warning", "ink-low-warning",
+        "ink-empty-warning", "media-low", "media-low-warning",
+    }
+    active = [a for a in re.split(r"[,\s]+", alerts.lower())
+              if a not in ("none", "")]
+    warnings = [
+        a for a in active
+        if a in advisory or a.endswith(("-report", "-warning"))
+    ]
+    blocking = [a for a in active if a not in warnings]
+    if blocking:
+        problems.append("CUPS reports alerts: " + ", ".join(blocking))
 
     return {
         "printer": printer,
@@ -99,6 +112,17 @@ def check_printer_readiness(printer):
         "alerts": alerts,
         "ready": not problems,
         "problems": problems,
+        "warnings": warnings,
         "status": status,
         "details": details,
     }
+
+
+def print_confirmation(message, readiness):
+    """Append advisory status to a successful submission message."""
+    warnings = readiness.get("warnings", [])
+    if not warnings:
+        return message
+    return (message + "\n\nPrinter warning: " + ", ".join(warnings)
+            + "\nCheck ink, toner or paper supplies as appropriate. "
+              "Print quality or completion may be affected.")

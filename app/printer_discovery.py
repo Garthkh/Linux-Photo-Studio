@@ -1,6 +1,7 @@
 """Read-only CUPS printer discovery for Linux Photo Studio."""
 import subprocess
 from media_translator import resolve_media
+from epson_module import is_preferred_manufacturer, eligible_queue
 
 
 def run_cups(*args):
@@ -23,6 +24,9 @@ def discover_printers():
 
         name = line.split()[1]
         options = run_cups("lpoptions", "-p", name, "-l")
+
+        if not eligible_queue(name, options):
+            continue
 
         # Collect every advertised paper size, not just one line.
         media_sizes = set()
@@ -59,8 +63,7 @@ def preferred_printer(printers):
     if borderless:
         epson = [
             p for p in borderless
-            if "EPSON" in p["name"].upper()
-            or "XP-" in p["name"].upper()
+            if is_preferred_manufacturer(p["name"])
         ]
         return (epson or borderless)[0]["name"]
 

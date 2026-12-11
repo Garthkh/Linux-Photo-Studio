@@ -1,3 +1,41 @@
+# Linux Photo Studio — Release History
+
+## v0.1.0 RC3 — December 2026
+
+### Application development
+
+- Consolidated the common printing engine.
+- Improved printer discovery and capability handling.
+- Improved media translation for advertised borderless formats.
+- Improved handling of non-blocking printer advisories.
+- Consolidated shared thumbnail and background services.
+- Added shared text editing services.
+- Added shared crop-mark generation.
+- Improved creative layout functionality.
+- Retained Business Card project Save and Open.
+- Consolidated the integrated application entry point in main.py.
+- Established a common Ubuntu and Intel macOS source foundation.
+
+### Packaging and development
+
+- Established a permanent build and dependency policy.
+- Reduced native dependencies to approved components.
+- Added automated dependency verification.
+- Removed unnecessary Qt components from native requirements.
+- Replaced bundled Debian dependencies with system dependencies.
+- Built and installed the RC3-3 Debian package.
+- Verified packaged application contents against master source.
+- Excluded personal development artwork.
+- Added artwork provenance and licensing records.
+- Prepared portable macOS build resources.
+
+### Release status
+
+Final distribution approval and acceptance testing remain
+outstanding. The replacement Intel macOS installer is pending.
+
+---
+
 # v0.1.0 RC2
 - Responsive two-column Free Layout gallery.
 - Shared background and image selection in Business Card Studio.

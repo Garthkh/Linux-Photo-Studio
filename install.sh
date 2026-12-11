@@ -7,22 +7,36 @@ if [[ -e "$dest" || -e "$entry" ]]; then echo "Existing installation found; refu
 python3.14 --version
 mkdir -p "$dest"
 trap 'echo "Installation incomplete. Inspect $dest before retrying." >&2' ERR
-cp -a "$src/app/." "$dest/"
+rsync -rt \
+    --exclude='.venv/' \
+    --exclude='venv/' \
+    --exclude='__pycache__/' \
+    --exclude='*.pyc' \
+    --exclude='*.pyo' \
+    --exclude='*.bak' \
+    --exclude='*.BACKUP*' \
+    --exclude='*.docx' \
+    --exclude='test_prints/' \
+    --exclude='test_print_4x6_borderless.png' \
+    --exclude='requirements.txt' \
+    "$src/app/" "$dest/"
 cp "$src/requirements.txt" "$dest/"
 
 mkdir -p "$dest/docs"
 install -m 644 "$src/LICENSE" "$dest/LICENSE"
 install -m 644 "$src/docs/THIRD_PARTY_NOTICES.md" "$dest/docs/THIRD_PARTY_NOTICES.md"
+install -m 644 "$src/docs/ARTWORK_LICENSING_REGISTER.md" "$dest/docs/"
+install -m 644 "$src/BUILD_POLICY.md" "$dest/docs/"
 
 python3.14 -m venv "$dest/.venv"
 "$dest/.venv/bin/python" -m pip install -r "$dest/requirements.txt"
 "$dest/.venv/bin/python" -m pip check
-"$dest/.venv/bin/python" -c 'import cups; from PySide6 import QtWidgets, QtSvg, QtPdf, QtPrintSupport'
+"$dest/.venv/bin/python" "$src/scripts/verify_build.py" --mode isolated
 cat > "$dest/launch.sh" <<'EOF'
 #!/usr/bin/env bash
 set -e
 cd -- "$(dirname -- "$0")"
-exec .venv/bin/python preview.py "$@"
+exec .venv/bin/python main.py "$@"
 EOF
 chmod +x "$dest/launch.sh"
 mkdir -p "$(dirname "$entry")"

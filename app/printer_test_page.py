@@ -12,7 +12,8 @@ print geometry, driver options and submission path are unchanged.
 
 from datetime import datetime
 from pathlib import Path
-from subprocess import run
+from lps_shared.runtime_paths import print_output_dir
+
 
 from PySide6.QtCore import Qt, QSize, QSizeF, QRectF, QMarginsF
 from PySide6.QtGui import (
@@ -28,9 +29,10 @@ from PySide6.QtWidgets import (
 from printer_profiles import get_printer_options, is_validated_printer
 from media_translator import resolve_media
 from cups_validator import validate_print_options
-from printer_readiness import check_printer_readiness
-from print_job import prepare_print_job
+from printer_readiness import check_printer_readiness, print_confirmation
+from print_job import prepare_print_job, submit_print_job
 from printer_discovery import discover_printers, preferred_printer
+from epson_module import uses_escpr
 
 
 ROOT = Path(__file__).resolve().parent
@@ -68,7 +70,7 @@ class PrinterTestPage(QWidget):
         outer.addWidget(subtitle)
 
         printer_row = QHBoxLayout()
-        printer_row.addWidget(QLabel("Epson printer:"))
+        printer_row.addWidget(QLabel("Printer:"))
 
         self.printer = QComboBox()
         self.printer.setMinimumWidth(280)
@@ -79,6 +81,14 @@ class PrinterTestPage(QWidget):
         printer_row.addWidget(refresh)
 
         outer.addLayout(printer_row)
+        settings_row = QHBoxLayout()
+        self.media_combo = QComboBox()
+        self.quality_combo = QComboBox()
+        settings_row.addWidget(QLabel("Paper type:"))
+        settings_row.addWidget(self.media_combo)
+        settings_row.addWidget(QLabel("Print quality:"))
+        settings_row.addWidget(self.quality_combo)
+        outer.addLayout(settings_row)
 
         panels = QHBoxLayout()
         panels.setSpacing(14)
@@ -169,11 +179,15 @@ class PrinterTestPage(QWidget):
         self.refresh_printers()
 
     def load_images(self):
-        """Populate the gallery from readable PNG assets, excluding the comparison illustration. Store the original path in UserRole for printing."""
+        """Populate the gallery from readable PNG assets, excluding the comparison illustration and business card images. Store the original path in UserRole for printing."""
         self.gallery.clear()
 
         for path in sorted(IMAGES.glob("*.png")):
-            if path.name == "LPS_Borderless_Cropping_Comparison_CORRECTED.png":
+            if path.name in {
+                "LPS_Borderless_Cropping_Comparison_CORRECTED.png",
+                "LPS_Business_Australian_90x55_Measurement_300dpi.png",
+                "LPS_Business_International_85x55_Measurement_300dpi.png",
+            }:
                 continue
             image = QImage(str(path))
             if image.isNull():
@@ -203,7 +217,7 @@ class PrinterTestPage(QWidget):
 
         for printer in discover_printers():
             name = printer.get("name", "")
-            if is_validated_printer(name) or name == "XP-4200":
+            if is_validated_printer(name) or uses_escpr(name):
                 self.printer.addItem(name, printer)
 
         self.printer.blockSignals(False)
@@ -222,6 +236,8 @@ class PrinterTestPage(QWidget):
             if self.paper.currentItem() else None
         )
 
+        from common_print_controls import refresh_settings
+        refresh_settings(self.printer, self.media_combo, self.quality_combo)
         self.paper.clear()
         printer = self.printer.currentData()
 
@@ -320,18 +336,12 @@ class PrinterTestPage(QWidget):
             if image.isNull():
                 raise ValueError(f"Cannot read image: {path.name}")
 
-            options = get_printer_options(name)
-
-            paper_type = self.default_option(
-                options.get("paper_types", []), "plain"
-            )
-            quality = self.default_option(
-                options.get("print_qualities", []), "normal"
-            )
+            paper_type = self.media_combo.currentData()
+            quality = self.quality_combo.currentData()
 
             driver_options = None
 
-            if name == "XP-4200":
+            if uses_escpr(name):
                 from printer_settings_adapter import prepare_driver_settings
 
                 settings = prepare_driver_settings(
@@ -360,7 +370,7 @@ class PrinterTestPage(QWidget):
                     "\n".join(readiness["problems"])
                 )
 
-            output = __import__("lps_paths").print_output_dir()
+            output = print_output_dir()
             output.mkdir(exist_ok=True)
 
             filename = output / (
@@ -443,18 +453,15 @@ class PrinterTestPage(QWidget):
                 driver_options=driver_options,
             )
 
-            result = run(
-                job["command"],
-                capture_output=True,
-                text=True,
-                timeout=60,
-                check=True,
-            )
+            result = submit_print_job(job)
 
             self.status.setText(
                 f"Submitted: {path.name} — {paper_item.text()} "
                 f"— {name}. {result.stdout.strip()}"
             )
+            if readiness.get("warnings"):
+                QMessageBox.information(self, "Print Job Sent",
+                    print_confirmation("Print job submitted.", readiness))
 
         except Exception as error:
             QMessageBox.critical(

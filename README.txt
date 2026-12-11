@@ -1,28 +1,39 @@
 Linux Photo Studio — Epson Edition
-Version 0.1.0 RC2 — Public Beta
-=================================
+Version 0.1.0 RC3 — Release Candidate
+====================================
+
+Proudly developed on Linux. Created for everyone.
 
 REFERENCE ENVIRONMENT
 
 Ubuntu 26.04.1 LTS
 Python 3.14.4
-PySide6 6.12.0
+PySide6 Essentials 6.12.0
 CUPS 2.4.16
 Epson Expression Home XP-4200
 
+The Debian package uses compatible system libraries.
+
+APPLICATION STUDIOS
+
+- Photo Print
+- Photo Layout
+- Business Card Studio
+- Free Layout Studio
+- Printer Test Page
+
 INSTALLATION
 
-See docs/INSTALLATION.md for system prerequisites
-and detailed installation instructions.
+See docs/INSTALLATION.md and docs/DEBIAN.md.
 
-An internet connection is required to download
-the Python dependencies.
+Native installation requires Python 3.14 and an
+internet connection to obtain approved dependencies.
 
-From the extracted release directory, run:
+From the extracted source directory:
 
     bash install.sh
 
-Existing installations are not overwritten.
+Existing native installations are not overwritten.
 
 Start Linux Photo Studio from the Applications menu
 or run:
@@ -31,44 +42,34 @@ or run:
 
 PRINTER REQUIREMENTS
 
-Configure and test your printer through the Linux
-printing system before starting the application.
+Configure and test your Epson printer through the
+operating system before using Linux Photo Studio.
 
-Recognised CUPS printer queue names:
-
-    EPSON_XP_4200_Series_USB
-    XP-4200
-
-Other printer models and queue names have not
-been formally validated.
+RC3 discovers configured CUPS printer queues and
+queries available printer capabilities.
 
 The installer does not change printer configuration.
-
-APPLICATION MODULES
-
-- Photo Print
-- Photo Layout
-- Business Card Studio
-- Free Layout Studio
-- Printer Test Page
 
 LICENCE
 
 GNU General Public License version 3 (GPL-3.0-only).
 
-See LICENSE and docs/THIRD_PARTY_NOTICES.md.
+See LICENSE, docs/THIRD_PARTY_NOTICES.md and
+docs/ARTWORK_LICENSING_REGISTER.md.
 
-Linux Photo Studio is an independent project and
-is not affiliated with Seiko Epson Corporation.
+Linux Photo Studio is independent and is not
+affiliated with Seiko Epson Corporation.
 
 RELEASE STATUS
 
-This is a public beta release candidate.
+RC3 is a pre-release development milestone.
+Distribution assets require final release approval.
 
-Feedback, bug reports and printer compatibility
-testing are welcomed.
+Intel macOS packaging is under development.
+Apple Silicon and Windows validation are planned.
+Flatpak distribution is deferred.
 
-Debian and Flatpak distributions are planned
-for a subsequent release phase.
+Feedback and Epson printer compatibility testing
+are welcomed.
 
 Developer: Garth Kay-Hards

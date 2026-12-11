@@ -1,0 +1,6 @@
+# Linux Photo Studio - Epson Edition
+# RC3 Intel macOS runtime dependency baseline.
+# Validate in a clean macOS environment before approval.
+
+pycups==2.0.4
+PySide6_Essentials==6.10.3

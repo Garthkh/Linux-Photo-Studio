@@ -39,41 +39,19 @@ def get_printer_capabilities(printer):
     return capabilities
 
 
-def validate_print_options(
-    printer,
-    media,
-    paper_type,
-    quality,
-):
-    """Check whether CUPS advertises the requested options."""
+def driver_settings(printer, media, paper_type, quality):
+    caps = get_printer_capabilities(printer)
+    requested = {'PageSize': media}
+    if 'MediaType' in caps: requested['MediaType'] = paper_type
+    elif paper_type is not None: raise ValueError('Unsupported paper type')
+    key = next((k for k in ('cupsPrintQuality','PrintoutMode') if k in caps),None)
+    if key and quality is not None: requested[key] = quality
+    elif quality is not None: raise ValueError('Unsupported print quality')
+    errors = [f'Unsupported {k}: {v}' for k,v in requested.items() if v not in caps.get(k,set())]
+    if errors: raise ValueError('; '.join(errors))
+    return requested
 
-    capabilities = get_printer_capabilities(printer)
-
-    requested = {
-        "PageSize": media,
-        "MediaType": paper_type,
-        "cupsPrintQuality": quality,
-    }
-
-    errors = []
-
-    for option, value in requested.items():
-        supported = capabilities.get(option)
-
-        if not supported:
-            errors.append(
-                f"Printer does not advertise the {option} option."
-            )
-        elif value not in supported:
-            errors.append(
-                f"Unsupported {option}: {value}"
-            )
-
-    return {
-        "valid": not errors,
-        "errors": errors,
-        "printer": printer,
-        "media": media,
-        "paper_type": paper_type,
-        "quality": quality,
-    }
+def validate_print_options(printer, media, paper_type, quality):
+    try: driver_settings(printer,media,paper_type,quality)
+    except Exception as e: return dict(valid=False,errors=[str(e)])
+    return dict(valid=True,errors=[])

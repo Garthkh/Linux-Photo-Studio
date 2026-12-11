@@ -1,36 +1,68 @@
 # Linux Photo Studio — Epson Edition
-## Version 0.1.0 RC2
+## Version 0.1.0 RC3
 
-## Phase 1 — Public beta
+### Application and source
 
-- [x] Application development and module integration.
-- [x] Physical printing tests.
-- [x] Remove unnecessary WebEngine dependencies.
-- [x] Establish GPL-3.0-only application licence.
-- [x] Document VibePrint inspiration.
-- [x] Confirm artwork provenance and acknowledgements.
-- [x] Update README and third-party notices.
-- [ ] Verify public repository contains no bundled dependency binaries.
-- [x] Verify native installer contents and documentation.
-- [x] Document printer driver requirements and known limitations.
-- [ ] Commit and push final changes.
-- [ ] Rebuild native installation archive.
-- [x] Test clean installation and physical printing.
-- [ ] Generate release checksum.
-- [ ] Create and verify final safety backup.
-- [ ] Make GitHub repository public.
-- [ ] Publish RC2 native installer.
-- [ ] Announce public beta and invite feedback.
+- [x] Consolidate common application source.
+- [x] Establish integrated main.py entry point.
+- [x] Establish permanent build policy.
+- [x] Add automated dependency verification.
+- [x] Validate minimal Ubuntu native environment.
+- [x] Exclude identified personal artwork.
+- [x] Record artwork provenance and acknowledgements.
+- [x] Retain GPL-3.0-only application licensing.
+- [x] Update public documentation.
+- [ ] Complete final repository content review.
+- [ ] Confirm corresponding source availability.
+- [ ] Commit and push approved source.
 
-## Phase 2 — Debian and Flatpak
+### Ubuntu Debian distribution
 
-- [x] Develop and test Debian packaging.
-- [x] Develop and test Flatpak packaging.
-- [x] Collect pycups and CUPS licence documentation.
-- [x] Collect PySide6 upstream licence documentation.
-- [ ] Complete bundled dependency redistribution review.
-- [ ] Establish corresponding source availability.
-- [ ] Include applicable third-party notices in packages.
-- [ ] Rebuild and test final Debian package.
-- [ ] Rebuild and test final Flatpak package.
-- [ ] Generate checksums and publish binary distributions.
+- [x] Establish system-dependent packaging.
+- [x] Include applicable licensing documents.
+- [x] Build cleaned RC3-3 package.
+- [x] Verify package application contents.
+- [x] Install RC3-3.
+- [x] Verify installed package integrity.
+- [ ] Complete final functional acceptance.
+- [ ] Record final distribution approval.
+- [ ] Prepare approved release asset and checksum.
+
+### Native Linux distribution
+
+- [x] Update approved requirements.
+- [x] Update native installation script.
+- [ ] Complete clean installer acceptance test.
+- [ ] Approve native distribution.
+
+### Intel macOS distribution
+
+- [x] Prepare permanent build specification.
+- [x] Prepare permanent build script.
+- [x] Prepare verified clean source transfer.
+- [ ] Validate minimal macOS environment.
+- [ ] Build replacement application.
+- [ ] Verify bundled components.
+- [ ] Complete redistribution licensing review.
+- [ ] Build and test replacement DMG.
+- [ ] Complete physical printing acceptance.
+- [ ] Approve distribution.
+
+### Publication
+
+- [ ] Select current RC3 screenshot.
+- [ ] Generate final source archive.
+- [ ] Generate release checksums.
+- [ ] Verify final safety backup.
+- [ ] Publish approved RC3 pre-release assets.
+- [ ] Verify published release downloads.
+
+### Future development
+
+- Apple Silicon validation.
+- Windows development and validation.
+- Additional Epson printer testing.
+- Flatpak packaging and licensing review.
+- Expanded user and developer manuals.
+
+PUBLICATION HOLD — FINAL VERIFICATION PENDING

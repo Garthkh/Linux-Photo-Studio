@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Linux Photo Studio - Epson Edition
+Comment=Creative photographic printing
+Exec=/usr/bin/linux-photo-studio
+Icon=linux-photo-studio
+Terminal=false
+Categories=Graphics;Photography;
+StartupNotify=true

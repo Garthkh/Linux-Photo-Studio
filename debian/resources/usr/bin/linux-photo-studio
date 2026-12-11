@@ -1,0 +1,3 @@
+#!/bin/sh
+cd /opt/linux-photo-studio || exit 1
+exec /usr/bin/python3 /opt/linux-photo-studio/main.py "$@"
